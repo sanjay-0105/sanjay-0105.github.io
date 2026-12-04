@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Radar | Sanjay Adhikary</title>
+  <!-- Private page: keep it out of search engines. It is not linked from the menu. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html" aria-label="Sanjay Adhikary, home">
+      <span class="brand-mark" aria-hidden="true">SA</span>
+      <span class="brand-text">Sanjay Adhikary<small>Transportation Research · IISc</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    <ul class="nav-links">
+      <li><a href="index.html">About</a></li>
+      <li><a href="thesis.html">Thesis</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="publications.html">Publications</a></li>
+      <li><a href="teaching.html">Teaching</a></li>
+      <li><a href="talks.html">Talks</a></li>
+      <li><a href="visitors.html">Visitor's Corner</a></li>
+      <li><a href="cv.html">CV</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ================= RESEARCH RADAR (private, encrypted) ================= -->
+  <section id="radar">
+
+    <!-- Lock screen -->
+    <div class="radar-lock" id="lockView">
+      <div class="radar-lock-card">
+        <svg class="radar-icon" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="8"/>
+          <path class="radar-sweep" d="M32 32 L32 4 A28 28 0 0 1 56 18 Z"/>
+          <circle class="radar-blip" cx="44" cy="20" r="2.5"/>
+        </svg>
+        <h2>Research Radar</h2>
+        <p class="section-intro">Private page. Enter your passkey to unlock.</p>
+        <form id="unlockForm" autocomplete="off">
+          <label class="sr-only" for="passkey">Passkey</label>
+          <input id="passkey" type="password" placeholder="Passkey" required>
+          <button class="btn" type="submit">Unlock</button>
+        </form>
+        <p class="radar-msg" id="lockMsg" role="status"></p>
+      </div>
+    </div>
+
+    <!-- Unlocked view -->
+    <div id="radarView" hidden>
+      <div class="radar-head">
+        <div>
+          <h2>Research Radar</h2>
+          <p class="section-intro" id="radarCount"></p>
+        </div>
+        <button class="btn btn-ghost" type="button" id="lockBtn">&#128274; Lock</button>
+      </div>
+      <div class="radar-tools">
+        <input id="search" type="search" placeholder="Search projects, labs, people, topics…" aria-label="Search">
+        <select id="countryFilter" aria-label="Filter by country"><option value="">All countries</option></select>
+        <select id="topicFilter" aria-label="Filter by topic"><option value="">All topics</option></select>
+      </div>
+      <div class="radar-grid" id="radarGrid"></div>
+      <p class="radar-msg" id="emptyMsg" hidden>No projects match your search.</p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>© <span id="year">2026</span> Sanjay Adhikary</p>
+</footer>
+
+<script>
+  // Mobile menu toggle, current year and header shadow (same as the other pages)
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.addEventListener('click', e => { if (e.target.tagName === 'A') links.classList.remove('open'); });
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<script>
+  // Research Radar: decrypts radar.enc.json in the browser with the passkey.
+  // Settings match tools/encrypt_radar.py (PBKDF2-SHA256 + AES-256-GCM). Nothing is stored or sent anywhere.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let projects = [];
+
+    async function decrypt(passkey) {
+      const res = await fetch('radar.enc.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('nodata');
+      const p = await res.json();
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passkey), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: fromB64(p.salt), iterations: p.iter, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(p.iv) }, key, fromB64(p.ct));
+      return JSON.parse(new TextDecoder().decode(plain)).projects || [];
+    }
+
+    function fillFilter(select, values) {
+      [...new Set(values)].filter(Boolean).sort().forEach(v => {
+        const o = document.createElement('option'); o.value = v; o.textContent = v; select.appendChild(o);
+      });
+    }
+
+    function card(p) {
+      const people = (p.people || []).map(x => `<li><span>${esc(x.role)}</span>${esc(x.name)}</li>`).join('');
+      const labs = (p.labs || []).join(' · ');
+      const tags = (p.topics || []).map(t => `<li>${esc(t)}</li>`).join('');
+      const status = p.status ? `<span class="radar-status">${esc(p.status)}</span>` : '';
+      return `<article class="radar-card">
+        <p class="meta">${esc(p.institution)}${p.country ? ' · ' + esc(p.country) : ''}${p.duration ? ' · ' + esc(p.duration) : ''}</p>
+        <h3>${esc(p.project)} ${status}</h3>
+        ${labs ? `<p class="radar-labs">${esc(labs)}</p>` : ''}
+        ${people ? `<ul class="radar-people">${people}</ul>` : ''}
+        ${p.notes ? `<p class="radar-notes">${esc(p.notes)}</p>` : ''}
+        ${tags ? `<ul class="tags">${tags}</ul>` : ''}
+        <div class="radar-foot">
+          ${p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Visit site &#8599;</a>` : ''}
+          ${p.last_checked ? `<span class="radar-checked">Last checked ${esc(p.last_checked)}</span>` : ''}
+        </div>
+      </article>`;
+    }
+
+    function render() {
+      const q = $('search').value.trim().toLowerCase();
+      const country = $('countryFilter').value, topic = $('topicFilter').value;
+      const shown = projects.filter(p =>
+        (!country || p.country === country) &&
+        (!topic || (p.topics || []).includes(topic)) &&
+        (!q || JSON.stringify(p).toLowerCase().includes(q)));
+      $('radarGrid').innerHTML = shown.map(card).join('');
+      $('emptyMsg').hidden = shown.length > 0;
+      $('radarCount').textContent = `Following ${projects.length} project${projects.length === 1 ? '' : 's'}` +
+        (shown.length !== projects.length ? ` · showing ${shown.length}` : '');
+    }
+
+    function lock() {
+      projects = []; $('radarGrid').innerHTML = '';
+      $('radarView').hidden = true; $('lockView').hidden = false;
+      $('passkey').value = ''; $('lockMsg').textContent = ''; $('passkey').focus();
+    }
+
+    $('unlockForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true; $('lockMsg').textContent = 'Unlocking…';
+      try {
+        projects = await decrypt($('passkey').value);
+        $('passkey').value = '';
+        ['countryFilter', 'topicFilter'].forEach(id => { const s = $(id); s.length = 1; });
+        fillFilter($('countryFilter'), projects.map(p => p.country));
+        fillFilter($('topicFilter'), projects.flatMap(p => p.topics || []));
+        $('lockMsg').textContent = ''; $('lockView').hidden = true; $('radarView').hidden = false; render();
+      } catch (err) {
+        $('lockMsg').textContent = err.message === 'nodata'
+          ? 'No encrypted list yet. Run python tools/encrypt_radar.py and push radar.enc.json.'
+          : 'Wrong passkey. Please try again.';
+      } finally { btn.disabled = false; }
+    });
+    ['search', 'countryFilter', 'topicFilter'].forEach(id => $(id).addEventListener('input', render));
+    $('lockBtn').addEventListener('click', lock);
+  })();
+</script>
+</body>
+</html>
