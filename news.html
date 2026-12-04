@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>News | Sanjay Adhikary</title>
+  <meta name="description" content="News articles on dynamic pricing in ride-hailing and transport, from India and abroad, collected by Sanjay Adhikary.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html" aria-label="Sanjay Adhikary, home">
+      <span class="brand-mark" aria-hidden="true">SA</span>
+      <span class="brand-text">Sanjay Adhikary<small>Transportation Research · IISc</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    <ul class="nav-links">
+      <li><a href="index.html">About</a></li>
+      <li><a href="thesis.html">Thesis</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="publications.html">Publications</a></li>
+      <li><a href="teaching.html">Teaching</a></li>
+      <li><a href="talks.html">Talks</a></li>
+      <li><a href="radar.html">Research Radar</a></li>
+      <li><a href="news.html" aria-current="page">News</a></li>
+      <li><a href="visitors.html">Visitor's Corner</a></li>
+      <li><a href="cv.html">CV</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ================= NEWS ================= -->
+  <!-- The articles come from news.json. Edit that file to add or change entries. -->
+  <section id="news">
+    <h2>News</h2>
+    <p class="section-intro">News articles on dynamic pricing in ride-hailing and transport, mostly from Indian media, with notable stories from abroad. <span id="newsCount"></span></p>
+    <div class="radar-tools">
+      <input id="search" type="search" placeholder="Search headlines, sources, topics…" aria-label="Search">
+      <select id="sourceFilter" aria-label="Filter by source"><option value="">All sources</option></select>
+      <select id="countryFilter" aria-label="Filter by country"><option value="">All countries</option></select>
+    </div>
+    <ol class="news-list" id="newsList"></ol>
+    <p class="radar-msg" id="emptyMsg" hidden>No articles match your search.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>© <span id="year">2026</span> Sanjay Adhikary · Last updated December 2026</p>
+</footer>
+
+<script>
+  // Mobile menu toggle, current year and header shadow (same as the other pages)
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.addEventListener('click', e => { if (e.target.tagName === 'A') links.classList.remove('open'); });
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<script>
+  // News: loads news.json and lists the articles newest first, with search and filters.
+  (function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? esc(d) : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    let articles = [];
+
+    function fillFilter(select, values) {
+      [...new Set(values)].filter(Boolean).sort().forEach(v => {
+        const o = document.createElement('option'); o.value = v; o.textContent = v; select.appendChild(o);
+      });
+    }
+
+    function item(a) {
+      const tags = (a.topics || []).map(t => `<li>${esc(t)}</li>`).join('');
+      return `<li class="news-item">
+        <p class="meta">${esc(a.source)}${a.country ? ' · ' + esc(a.country) : ''}${a.date ? ' · ' + fmt(a.date) : ''}</p>
+        <h3><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.title)} <span aria-hidden="true">&#8599;</span></a></h3>
+        ${a.summary ? `<p>${esc(a.summary)}</p>` : ''}
+        ${tags ? `<ul class="tags">${tags}</ul>` : ''}
+      </li>`;
+    }
+
+    function render() {
+      const q = $('search').value.trim().toLowerCase();
+      const source = $('sourceFilter').value, country = $('countryFilter').value;
+      const shown = articles.filter(a =>
+        (!source || a.source === source) && (!country || a.country === country) &&
+        (!q || JSON.stringify(a).toLowerCase().includes(q)));
+      $('newsList').innerHTML = shown.map(item).join('');
+      $('emptyMsg').hidden = shown.length > 0;
+      $('emptyMsg').textContent = articles.length ? 'No articles match your search.' : 'Articles coming soon.';
+      $('newsCount').textContent = articles.length ? `${articles.length} article${articles.length === 1 ? '' : 's'} so far` +
+        (shown.length !== articles.length ? ` · showing ${shown.length}` : '') : '';
+    }
+
+    fetch('news.json', { cache: 'no-store' }).then(r => r.json()).then(d => {
+      articles = (d.articles || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      fillFilter($('sourceFilter'), articles.map(a => a.source));
+      fillFilter($('countryFilter'), articles.map(a => a.country));
+      render();
+    }).catch(() => { $('emptyMsg').textContent = 'Could not load the article list.'; $('emptyMsg').hidden = false; });
+    ['search', 'sourceFilter', 'countryFilter'].forEach(id => $(id).addEventListener('input', render));
+  })();
+</script>
+</body>
+</html>

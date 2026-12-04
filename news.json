@@ -1,0 +1,14 @@
+{
+  "_help": "News articles shown on news.html, newest first by date. To add one, copy a block inside \"articles\", paste it after a comma, and edit it.",
+  "articles": [
+    {
+      "title": "Rain, Rush & Too Few Cabs: Why Ola, Uber, Rapido Prices Surge – and Who Really Pays",
+      "source": "Outlook Business",
+      "country": "India",
+      "date": "2025-07-13",
+      "url": "https://www.outlookbusiness.com/in-depth/rain-rush-too-few-cabs-why-ola-uber-rapido-prices-surge-and-who-really-pays",
+      "summary": "Explains surge pricing as an algorithmic response when demand outruns nearby drivers, notes the government's move to allow cab fares up to 2× the base fare at peak hours, and asks whether price-sensitive commuters end up bearing the cost.",
+      "topics": ["Surge pricing", "Ride-hailing", "Regulation"]
+    }
+  ]
+}

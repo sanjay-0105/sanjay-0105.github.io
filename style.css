@@ -270,10 +270,10 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
     var(--accent) 0 12.5%, #2f6fb5 0 25%, #2e9e6b 0 37.5%, #8a5cc2 0 50%,
     #d9822b 0 62.5%, #c24a6a 0 75%, #1f9bb0 0 87.5%, #6b7a90 0 100%);
 }
-.nav { max-width: 1120px; padding-top: .65rem; padding-bottom: .65rem; }
+.nav { max-width: 1200px; padding-top: .65rem; padding-bottom: .65rem; }
 
 /* Brand: roundel-style monogram + name + subtitle */
-.brand { display: flex; align-items: center; gap: .65rem; line-height: 1.15; }
+.brand { display: flex; align-items: center; gap: .65rem; line-height: 1.15; flex-shrink: 0; }
 .brand:hover { text-decoration: none; }
 .brand-mark {
   display: inline-grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%;
@@ -293,10 +293,11 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
 .nav-links a[href="teaching.html"] { --c: #d9822b; }
 .nav-links a[href="talks.html"] { --c: #c24a6a; }
 .nav-links a[href="radar.html"] { --c: #4b5bd6; }
+.nav-links a[href="news.html"] { --c: #b0562a; }
 .nav-links a[href="visitors.html"] { --c: #1f9bb0; }
 .nav-links a[href="cv.html"] { --c: #6b7a90; }
 .nav-links a {
-  display: block; padding: .4rem .75rem; border-radius: 999px; font-size: .9rem; white-space: nowrap;
+  display: block; padding: .4rem .62rem; border-radius: 999px; font-size: .88rem; white-space: nowrap;
   transition: background .2s, color .2s;
 }
 .nav-links a:hover { color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
@@ -335,3 +336,13 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
 .radar-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .radar-checked { color: var(--muted); font-size: .8rem; }
 @media (max-width: 720px) { .radar-grid { grid-template-columns: 1fr; } }
+
+/* ===== News ===== */
+.news-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.news-item { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #b0562a; border-radius: 12px; padding: 1rem 1.25rem; }
+.news-item .meta { margin: 0 0 .3rem; }
+.news-item h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.news-item h3 a { color: var(--text); }
+.news-item h3 a:hover { color: #b0562a; }
+.news-item p { margin: 0 0 .5rem; font-size: .93rem; }
+.news-item .tags { margin: 0; }
