@@ -3,7 +3,7 @@
 Usage (from the website folder):
     python tools/encrypt_radar.py
 
-It reads private/radar.json (which never leaves your PC), asks for your passkey
+It reads radar.json, asks for your passkey
 twice (nothing is shown as you type), and writes radar.enc.json, the only file
 that goes to GitHub. Without the passkey that file cannot be read.
 
@@ -24,7 +24,7 @@ except ImportError:
     sys.exit("Missing library. Run:  python -m pip install --user cryptography")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "private", "radar.json")
+SRC = os.path.join(ROOT, "radar.json")
 OUT = os.path.join(ROOT, "radar.enc.json")
 ITERATIONS = 600_000
 MIN_LENGTH = 12
@@ -41,10 +41,10 @@ def main() -> None:
     except FileNotFoundError:
         sys.exit(f"Can't find {SRC}")
     except json.JSONDecodeError as e:
-        sys.exit(f"private/radar.json has a formatting mistake (line {e.lineno}, column {e.colno}): {e.msg}")
+        sys.exit(f"radar.json has a formatting mistake (line {e.lineno}, column {e.colno}): {e.msg}")
 
     projects = data.get("projects", [])
-    print(f"Encrypting {len(projects)} project(s) from private/radar.json")
+    print(f"Encrypting {len(projects)} project(s) from radar.json")
 
     passkey = getpass.getpass("Passkey: ")
     if len(passkey) < MIN_LENGTH:

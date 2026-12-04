@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Research Radar | Sanjay Adhikary</title>
-  <!-- Private page: keep it out of search engines. It is not linked from the menu. -->
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Research Radar: major transportation research projects around the world that Sanjay Adhikary follows.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +27,7 @@
       <li><a href="publications.html">Publications</a></li>
       <li><a href="teaching.html">Teaching</a></li>
       <li><a href="talks.html">Talks</a></li>
+      <li><a href="radar.html" aria-current="page">Research Radar</a></li>
       <li><a href="visitors.html">Visitor's Corner</a></li>
       <li><a href="cv.html">CV</a></li>
     </ul>
@@ -36,52 +36,24 @@
 
 <main id="top">
 
-  <!-- ================= RESEARCH RADAR (private, encrypted) ================= -->
+  <!-- ================= RESEARCH RADAR ================= -->
+  <!-- The projects come from radar.json. Edit that file to add or change entries. -->
   <section id="radar">
-
-    <!-- Lock screen -->
-    <div class="radar-lock" id="lockView">
-      <div class="radar-lock-card">
-        <svg class="radar-icon" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="8"/>
-          <path class="radar-sweep" d="M32 32 L32 4 A28 28 0 0 1 56 18 Z"/>
-          <circle class="radar-blip" cx="44" cy="20" r="2.5"/>
-        </svg>
-        <h2>Research Radar</h2>
-        <p class="section-intro">Private page. Enter your passkey to unlock.</p>
-        <form id="unlockForm" autocomplete="off">
-          <label class="sr-only" for="passkey">Passkey</label>
-          <input id="passkey" type="password" placeholder="Passkey" required>
-          <button class="btn" type="submit">Unlock</button>
-        </form>
-        <p class="radar-msg" id="lockMsg" role="status"></p>
-      </div>
+    <h2>Research Radar</h2>
+    <p class="section-intro">Major research projects around the world that I follow in transportation and mobility. <span id="radarCount"></span></p>
+    <div class="radar-tools">
+      <input id="search" type="search" placeholder="Search projects, labs, people, topics…" aria-label="Search">
+      <select id="countryFilter" aria-label="Filter by country"><option value="">All countries</option></select>
+      <select id="topicFilter" aria-label="Filter by topic"><option value="">All topics</option></select>
     </div>
-
-    <!-- Unlocked view -->
-    <div id="radarView" hidden>
-      <div class="radar-head">
-        <div>
-          <h2>Research Radar</h2>
-          <p class="section-intro" id="radarCount"></p>
-        </div>
-        <button class="btn btn-ghost" type="button" id="lockBtn">&#128274; Lock</button>
-      </div>
-      <div class="radar-tools">
-        <input id="search" type="search" placeholder="Search projects, labs, people, topics…" aria-label="Search">
-        <select id="countryFilter" aria-label="Filter by country"><option value="">All countries</option></select>
-        <select id="topicFilter" aria-label="Filter by topic"><option value="">All topics</option></select>
-      </div>
-      <div class="radar-grid" id="radarGrid"></div>
-      <p class="radar-msg" id="emptyMsg" hidden>No projects match your search.</p>
-    </div>
-
+    <div class="radar-grid" id="radarGrid"></div>
+    <p class="radar-msg" id="emptyMsg" hidden>No projects match your search.</p>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <p>© <span id="year">2026</span> Sanjay Adhikary</p>
+  <p>© <span id="year">2026</span> Sanjay Adhikary · Last updated December 2026</p>
 </footer>
 
 <script>
@@ -100,25 +72,11 @@
 </script>
 
 <script>
-  // Research Radar: decrypts radar.enc.json in the browser with the passkey.
-  // Settings match tools/encrypt_radar.py (PBKDF2-SHA256 + AES-256-GCM). Nothing is stored or sent anywhere.
+  // Research Radar: loads radar.json and shows each project as a card, with search and filters.
   (function () {
     const $ = id => document.getElementById(id);
-    const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let projects = [];
-
-    async function decrypt(passkey) {
-      const res = await fetch('radar.enc.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error('nodata');
-      const p = await res.json();
-      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passkey), 'PBKDF2', false, ['deriveKey']);
-      const key = await crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: fromB64(p.salt), iterations: p.iter, hash: 'SHA-256' },
-        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(p.iv) }, key, fromB64(p.ct));
-      return JSON.parse(new TextDecoder().decode(plain)).projects || [];
-    }
 
     function fillFilter(select, values) {
       [...new Set(values)].filter(Boolean).sort().forEach(v => {
@@ -154,35 +112,17 @@
         (!q || JSON.stringify(p).toLowerCase().includes(q)));
       $('radarGrid').innerHTML = shown.map(card).join('');
       $('emptyMsg').hidden = shown.length > 0;
-      $('radarCount').textContent = `Following ${projects.length} project${projects.length === 1 ? '' : 's'}` +
+      $('radarCount').textContent = `Currently following ${projects.length} project${projects.length === 1 ? '' : 's'}` +
         (shown.length !== projects.length ? ` · showing ${shown.length}` : '');
     }
 
-    function lock() {
-      projects = []; $('radarGrid').innerHTML = '';
-      $('radarView').hidden = true; $('lockView').hidden = false;
-      $('passkey').value = ''; $('lockMsg').textContent = ''; $('passkey').focus();
-    }
-
-    $('unlockForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const btn = e.target.querySelector('button');
-      btn.disabled = true; $('lockMsg').textContent = 'Unlocking…';
-      try {
-        projects = await decrypt($('passkey').value);
-        $('passkey').value = '';
-        ['countryFilter', 'topicFilter'].forEach(id => { const s = $(id); s.length = 1; });
-        fillFilter($('countryFilter'), projects.map(p => p.country));
-        fillFilter($('topicFilter'), projects.flatMap(p => p.topics || []));
-        $('lockMsg').textContent = ''; $('lockView').hidden = true; $('radarView').hidden = false; render();
-      } catch (err) {
-        $('lockMsg').textContent = err.message === 'nodata'
-          ? 'No encrypted list yet. Run python tools/encrypt_radar.py and push radar.enc.json.'
-          : 'Wrong passkey. Please try again.';
-      } finally { btn.disabled = false; }
-    });
+    fetch('radar.json', { cache: 'no-store' }).then(r => r.json()).then(d => {
+      projects = d.projects || [];
+      fillFilter($('countryFilter'), projects.map(p => p.country));
+      fillFilter($('topicFilter'), projects.flatMap(p => p.topics || []));
+      render();
+    }).catch(() => { $('emptyMsg').textContent = 'Could not load the project list.'; $('emptyMsg').hidden = false; });
     ['search', 'countryFilter', 'topicFilter'].forEach(id => $(id).addEventListener('input', render));
-    $('lockBtn').addEventListener('click', lock);
   })();
 </script>
 </body>

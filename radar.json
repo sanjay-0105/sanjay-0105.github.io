@@ -1,0 +1,37 @@
+{
+  "_help": "Research Radar list shown on radar.html. To add a project, copy one { ... } block inside \"projects\", paste it after a comma, and edit.",
+  "projects": [
+    {
+      "institution": "TU Delft",
+      "country": "Netherlands",
+      "labs": [
+        "Decision Science for Mobility Lab",
+        "Smart Public Transport Lab"
+      ],
+      "project": "Smart Optimization for Mobility-on-Demand Services",
+      "status": "Ongoing",
+      "duration": "2024–2028",
+      "people": [
+        {
+          "role": "Professor",
+          "name": "Oded Cats"
+        },
+        {
+          "role": "Researcher",
+          "name": "Jie Gao"
+        },
+        {
+          "role": "PhD student",
+          "name": "Tao Peng"
+        }
+      ],
+      "topics": [
+        "Mobility-on-Demand",
+        "Optimisation"
+      ],
+      "url": "https://www.tudelft.nl/citg/over-faculteit/afdelingen/transport-planning/research/labs/decision-science-for-mobility-lab/projects/smart-optimization-for-mobility-on-demand-services",
+      "notes": "",
+      "last_checked": "2026-12-04"
+    }
+  ]
+}
