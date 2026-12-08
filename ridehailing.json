@@ -18,10 +18,14 @@
       "first_city": "",
       "first_company": "",
       "note": "",
-      "companies": [],
+      "companies": ["Uber", "Rapido", "Ola"],
       "market_shares": [],
-      "stats": [],
-      "sources": []
+      "stats": [
+        { "label": "Uber trip distance (2025)", "value": "11.6 billion km" }
+      ],
+      "sources": [
+        { "label": "Uber (2025)", "url": "" }
+      ]
     }
   ],
   "_example_market": {
