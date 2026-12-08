@@ -73,6 +73,21 @@
     </div>
   </section>
 
+  <!-- ================= RIDE-HAILING AROUND THE WORLD ================= -->
+  <!-- The facts come from ridehailing.json; the map outlines from assets/world-map.svg. -->
+  <section id="ridehailing">
+    <h2>Ride-hailing Around the World</h2>
+    <p class="section-intro">When ride-hailing arrived in each country, and how its market looks today, from the literature I review. Select a highlighted country.</p>
+    <div class="rh-timeline" id="rhTimeline" aria-label="Launch timeline"></div>
+    <div class="rh-wrap">
+      <div class="rh-map" id="rhMap" aria-label="World map"></div>
+      <aside class="rh-panel" id="rhPanel" aria-live="polite">
+        <p class="rh-hint">Select a highlighted country on the map to see its ride-hailing story.</p>
+      </aside>
+    </div>
+    <p class="rh-legend"><span class="rh-key rh-key-data"></span>Data available <span class="rh-key rh-key-none"></span>Coming soon</p>
+  </section>
+
   <!-- ================= EXPLORE (links to the other pages) ================= -->
   <section id="explore">
     <h2>Explore</h2>
@@ -210,6 +225,58 @@
     cards.forEach(c => io.observe(c));
     // Safety net: show every card after 2.5 s even if the browser never reports them as visible.
     setTimeout(() => cards.forEach(c => c.classList.add('in')), 2500);
+  })();
+</script>
+<script>
+  // Ride-hailing map: colours the countries listed in ridehailing.json and shows their facts when selected.
+  (function () {
+    const mapBox = document.getElementById('rhMap'), panel = document.getElementById('rhPanel'), timeline = document.getElementById('rhTimeline');
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let data = {}, selected = null;
+
+    function show(name) {
+      const c = data[name]; if (!c) return;
+      if (selected) selected.forEach(el => el.classList.remove('rh-selected'));
+      selected = document.querySelectorAll(`[data-rh="${CSS.escape(name)}"]`);
+      selected.forEach(el => el.classList.add('rh-selected'));
+      const where = [c.first_company, c.first_city].filter(Boolean).join(', ');
+      const shares = (c.market_shares || []).map(m => `<li><span class="rh-co">${esc(m.company)}</span>
+          <span class="rh-bar"><span style="width:${Math.max(0, Math.min(100, +m.share || 0))}%"></span></span><span class="rh-pct">${esc(m.share)}%</span></li>`).join('');
+      const stats = (c.stats || []).map(s => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join('');
+      const sources = (c.sources || []).map(s => s.url ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>` : `<li>${esc(s.label)}</li>`).join('');
+      panel.innerHTML = `
+        <h3>${esc(c.country)}</h3>
+        <p class="rh-year">${esc(c.first_year || '—')}</p>
+        <p class="rh-first">First ride-hailing service${where ? `: <strong>${esc(where)}</strong>` : ''}</p>
+        ${c.note ? `<p class="rh-note">${esc(c.note)}</p>` : ''}
+        ${(c.companies || []).length ? `<p class="rh-label">Major companies</p><ul class="tags">${c.companies.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        <p class="rh-label">Market today</p>
+        ${shares ? `<ul class="rh-shares">${shares}</ul>` : ''}
+        ${stats ? `<dl class="rh-stats">${stats}</dl>` : ''}
+        ${!shares && !stats ? '<p class="rh-soon">Market figures coming soon.</p>' : ''}
+        ${sources ? `<p class="rh-label">Sources</p><ul class="rh-sources">${sources}</ul>` : ''}`;
+    }
+
+    Promise.all([fetch('assets/world-map.svg').then(r => r.text()), fetch('ridehailing.json', { cache: 'no-store' }).then(r => r.json())])
+      .then(([svg, json]) => {
+        mapBox.innerHTML = svg;
+        (json.countries || []).forEach(c => { data[c.country] = c; });
+        mapBox.querySelectorAll('path[data-name]').forEach(p => {
+          const name = p.dataset.name; if (!data[name]) return;
+          p.classList.add('rh-has'); p.dataset.rh = name;
+          p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
+          p.setAttribute('aria-label', `${name}, ride-hailing since ${data[name].first_year}`);
+          p.addEventListener('click', () => show(name));
+          p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(name); } });
+        });
+        Object.values(data).sort((a, b) => (a.first_year || 9999) - (b.first_year || 9999)).forEach(c => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'rh-chip'; b.dataset.rh = c.country;
+          b.innerHTML = `<span>${esc(c.first_year)}</span>${esc(c.country)}`;
+          b.addEventListener('click', () => show(c.country));
+          timeline.appendChild(b);
+        });
+      })
+      .catch(() => { mapBox.innerHTML = '<p class="rh-hint">The map could not be loaded.</p>'; });
   })();
 </script>
 </body>

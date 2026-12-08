@@ -1,0 +1,32 @@
+{
+  "_help": "Data for the 'Ride-hailing around the world' map on the home page. Each country's name must match the map's spelling (e.g. United States, India, United Kingdom, Brazil). Copy a country block, paste it after a comma and edit. Leave a field empty (\"\" or []) if you don't have it yet.",
+  "countries": [
+    {
+      "country": "United States",
+      "first_year": 2009,
+      "first_city": "San Francisco",
+      "first_company": "Uber",
+      "note": "Where ride-hailing began worldwide.",
+      "companies": ["Uber", "Lyft"],
+      "market_shares": [],
+      "stats": [],
+      "sources": []
+    },
+    {
+      "country": "India",
+      "first_year": 2013,
+      "first_city": "",
+      "first_company": "",
+      "note": "",
+      "companies": [],
+      "market_shares": [],
+      "stats": [],
+      "sources": []
+    }
+  ],
+  "_example_market": {
+    "market_shares": [ { "company": "Company A", "share": 50 }, { "company": "Company B", "share": 30 } ],
+    "stats": [ { "label": "Daily trips", "value": "2.5 million (2025)" } ],
+    "sources": [ { "label": "Author et al. (2024), Journal name", "url": "https://doi.org/..." } ]
+  }
+}
