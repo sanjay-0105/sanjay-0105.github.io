@@ -26,6 +26,17 @@
       "sources": [
         { "label": "Uber (2025)", "url": "" }
       ]
+    },
+    {
+      "country": "Japan",
+      "first_year": 2011,
+      "first_city": "",
+      "first_company": "Nihon Kotsu",
+      "note": "",
+      "companies": ["GO", "DiDi", "Uber", "S.RIDE"],
+      "market_shares": [],
+      "stats": [],
+      "sources": []
     }
   ],
   "_example_market": {
