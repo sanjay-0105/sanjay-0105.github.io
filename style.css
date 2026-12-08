@@ -393,3 +393,21 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
 .course-soon { margin: -.6rem 0 .8rem; font-size: .85rem; color: var(--muted); }
 .course-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .btn-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+
+/* ===== Visitor statistics (Visitor's Corner) ===== */
+.stats-card { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, color-mix(in srgb, #1f9bb0 12%, var(--surface)), var(--surface) 60%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem 1.5rem; }
+.stats-total { text-align: center; padding-right: 1.5rem; border-right: 1px solid var(--border); }
+.stats-label { font: 600 .72rem var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .5rem; }
+.stats-number { font: 600 3rem/1 var(--serif); color: #1f9bb0; margin: 0; font-variant-numeric: tabular-nums; }
+.stats-since { font-size: .82rem; color: var(--muted); margin: .5rem 0 0; }
+.stats-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; font-size: .88rem; }
+.stats-bars li { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: .6rem; }
+.stats-track { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.stats-track span { display: block; height: 100%; width: var(--w); background: var(--c); border-radius: 5px; animation: stats-grow 1s ease-out; }
+@keyframes stats-grow { from { width: 0; } }
+.stats-n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stats-bars li.stats-wait { display: block; color: var(--muted); }
+@media (max-width: 720px) { .stats-card { grid-template-columns: 1fr; } .stats-total { border-right: 0; padding-right: 0; border-bottom: 1px solid var(--border); padding-bottom: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .stats-track span { animation: none; } }

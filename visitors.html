@@ -40,6 +40,19 @@
   <!-- ================= VISITOR'S CORNER ================= -->
   <section id="visitors">
     <h2>Visitor's Corner</h2>
+
+    <!-- Visitor statistics: numbers come live from GoatCounter's public counter. -->
+    <div class="stats-card" id="visitStats">
+      <div class="stats-total">
+        <p class="stats-label">Visitors so far</p>
+        <p class="stats-number" id="statTotal">—</p>
+        <p class="stats-since" id="statSince">Counting since December 2026</p>
+      </div>
+      <div class="stats-pages">
+        <p class="stats-label">Most visited pages</p>
+        <ul class="stats-bars" id="statBars"><li class="stats-wait">Gathering numbers…</li></ul>
+      </div>
+    </div>
     <div class="visitor-card">
       <div>
         <p class="stay-title">Share your feedback</p>
@@ -49,7 +62,7 @@
       <!-- The button opens the Google Form in a new tab. Edits made in Google Forms apply automatically. -->
       <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSeUmipaYHriRsqwhf1YXE3CcCMDotlLVErlLXMmDioTt7n1Bw/viewform" target="_blank" rel="noopener">Open feedback form</a>
     </div>
-    <p class="form-note">Your details are used only to reply to you and are never shared.</p>
+    <p class="form-note">Your details are used only to reply to you and are never shared. Visits are counted anonymously, without cookies.</p>
 
     <div class="visitor-card">
       <div>
@@ -82,5 +95,46 @@
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 </script>
+<script>
+  // Visitor statistics from GoatCounter's public counter (visitor counts must be enabled in GoatCounter settings).
+  (function () {
+    const BASE = 'https://sanjay-0105.goatcounter.com/counter/';
+    const PAGES = [
+      { label: 'Home', paths: ['/', '/index.html'], c: '#3a5a8c' },
+      { label: 'Thesis', paths: ['/thesis.html'], c: '#2f6fb5' },
+      { label: 'Projects', paths: ['/projects.html'], c: '#2e9e6b' },
+      { label: 'Publications', paths: ['/publications.html'], c: '#8a5cc2' },
+      { label: 'Teaching', paths: ['/teaching.html'], c: '#d9822b' },
+      { label: 'Talks', paths: ['/talks.html'], c: '#c24a6a' },
+      { label: 'Research Radar', paths: ['/radar.html'], c: '#4b5bd6' },
+      { label: 'News', paths: ['/news.html'], c: '#b0562a' },
+      { label: "Visitor's Corner", paths: ['/visitors.html', '/coursework.html'], c: '#1f9bb0' },
+      { label: 'CV', paths: ['/cv.html'], c: '#6b7a90' }
+    ];
+    const num = s => parseInt(String(s ?? '0').replace(/[^0-9]/g, ''), 10) || 0;
+    const get = path => fetch(BASE + encodeURIComponent(path) + '.json').then(r => r.ok ? r.json() : { count: 0 }).then(d => num(d.count)).catch(() => null);
+    const countUp = (el, n) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = n.toLocaleString('en-IN'); return; }
+      const t0 = performance.now(), dur = 1200;
+      const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('en-IN'); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+    const total = fetch(BASE + 'TOTAL.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => num(d.count));
+    total.then(n => {
+      countUp(document.getElementById('statTotal'), n);
+      return Promise.all(PAGES.map(p => Promise.all(p.paths.map(get)).then(v => ({ ...p, n: v.reduce((a, b) => a + (b || 0), 0) }))));
+    }).then(rows => {
+      rows = rows.filter(r => r.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
+      const max = Math.max(1, ...rows.map(r => r.n));
+      document.getElementById('statBars').innerHTML = rows.length ? rows.map(r => `<li><span class="stats-page">${r.label}</span>
+        <span class="stats-track"><span style="--w:${(r.n / max * 100).toFixed(1)}%; --c:${r.c}"></span></span><span class="stats-n">${r.n.toLocaleString('en-IN')}</span></li>`).join('')
+        : '<li class="stats-wait">Page numbers will appear after the first visits.</li>';
+    }).catch(() => {
+      document.getElementById('statBars').innerHTML = '<li class="stats-wait">The counter starts once the site goes live.</li>';
+    });
+  })();
+</script>
+<!-- Visit counter: GoatCounter (no cookies, no personal data). Your stats: https://sanjay-0105.goatcounter.com -->
+<script data-goatcounter="https://sanjay-0105.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
