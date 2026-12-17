@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transportation Experiments | Sanjay Adhikary</title>
+  <meta name="description" content="Interactive transportation experiments by Sanjay Adhikary, starting with a demo of Braess's paradox.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav">
+    <a class="brand" href="index.html" aria-label="Sanjay Adhikary, home">
+      <span class="brand-mark" aria-hidden="true">SA</span>
+      <span class="brand-text">Sanjay Adhikary<small>Transportation Research · IISc</small></span>
+    </a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    <ul class="nav-links">
+      <li><a href="index.html">About</a></li>
+      <li><a href="thesis.html">Thesis</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="publications.html">Publications</a></li>
+      <li><a href="teaching.html">Teaching</a></li>
+      <li><a href="talks.html">Talks</a></li>
+      <li><a href="experiments.html" aria-current="page">Experiments</a></li>
+      <li><a href="radar.html">Research Radar</a></li>
+      <li><a href="news.html">News</a></li>
+      <li><a href="visitors.html">Visitor's Corner</a></li>
+      <li><a href="cv.html">CV</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ================= TRANSPORTATION EXPERIMENTS ================= -->
+  <section id="experiments">
+    <h2>Transportation Experiments</h2>
+    <p class="section-intro">Small interactive models of classic ideas in transportation, to explore by changing the inputs yourself.</p>
+
+    <!-- TO ADD AN EXPERIMENT: copy one <article class="experiment"> ... </article> block and edit it. -->
+    <article class="experiment" id="braess">
+      <h3>Braess's Paradox: When a New Road Makes Everyone Slower</h3>
+      <div class="experiment-intro">
+        <div>
+          <p>In 1968 the mathematician Dietrich Braess showed that adding a road to a congested network can make
+            every driver's trip <em>longer</em>. Each driver simply picks the fastest route for themselves, and the
+            resulting user equilibrium, where no one can save time by switching alone, need not be good for the
+            group as a whole.</p>
+          <p>In this example 6 drivers travel from node 1 to node 4. Roads 1&rarr;2 and 3&rarr;4 take
+            10<i>x</i> minutes and roads 1&rarr;3 and 2&rarr;4 take 50&nbsp;+&nbsp;<i>x</i> minutes, where <i>x</i> is the
+            number of drivers on that road. Without the connector, drivers split 3/3 between the two routes and
+            everyone takes <strong>83 minutes</strong>. Opening a connector between nodes 2 and 3 (10&nbsp;+&nbsp;<i>x</i>,
+            usable either way) tempts drivers onto the shortcut until all three routes carry 2 drivers each and
+            take <strong>92 minutes</strong>. No one can do better by switching alone, yet everyone is
+            9 minutes slower than before the road was built.</p>
+        </div>
+        <figure class="braess-fig">
+          <svg class="braess-svg" viewBox="0 0 420 250" role="img" aria-labelledby="braessTitle">
+            <title id="braessTitle">Network with four nodes: roads 1 to 2 and 3 to 4 cost 10x, roads 2 to 4 and 1 to 3 cost 50 plus x, and a connector between 2 and 3 costs 10 plus x.</title>
+            <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+            <line class="road" x1="58" y1="125" x2="196" y2="42" marker-end="url(#arr)"/>
+            <line class="road" x1="224" y1="42" x2="362" y2="125" marker-end="url(#arr)"/>
+            <line class="road" x1="58" y1="125" x2="196" y2="208" marker-end="url(#arr)"/>
+            <line class="road" x1="224" y1="208" x2="362" y2="125" marker-end="url(#arr)"/>
+            <line class="road connector" x1="210" y1="54" x2="210" y2="196" marker-start="url(#arr)" marker-end="url(#arr)"/>
+            <g class="cost">
+              <text x="112" y="70">10x</text><text x="306" y="70">50 + x</text>
+              <text x="112" y="196">50 + x</text><text x="306" y="196">10x</text>
+              <text x="220" y="129" class="cost-conn">10 + x</text>
+            </g>
+            <g class="node"><circle cx="45" cy="125" r="15"/><text x="45" y="130">1</text></g>
+            <g class="node"><circle cx="210" cy="40" r="15"/><text x="210" y="45">2</text></g>
+            <g class="node"><circle cx="210" cy="210" r="15"/><text x="210" y="215">3</text></g>
+            <g class="node"><circle cx="375" cy="125" r="15"/><text x="375" y="130">4</text></g>
+            <text class="od" x="45" y="160">Origin</text><text class="od" x="375" y="160">Destination</text>
+          </svg>
+          <figcaption>The network. The dashed connector is the "new road".</figcaption>
+        </figure>
+      </div>
+
+      <div class="braess-compare">
+        <div class="braess-case">
+          <p class="braess-label">Without the connector</p>
+          <p class="braess-time">83 <span>min</span></p>
+          <p>Routes 1&rarr;2&rarr;4 and 1&rarr;3&rarr;4 carry 3 drivers each.</p>
+        </div>
+        <div class="braess-arrow" aria-hidden="true">&rarr;</div>
+        <div class="braess-case braess-worse">
+          <p class="braess-label">With the connector</p>
+          <p class="braess-time">92 <span>min</span></p>
+          <p>Routes 1&rarr;2&rarr;4, 1&rarr;3&rarr;4 and 1&rarr;2&rarr;3&rarr;4 carry 2 drivers each.</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE DEMO: paste your Streamlit app address (e.g. https://your-app.streamlit.app) into data-app-url below.
+           Leave it empty until the app is deployed; the page then shows "Demo coming soon". -->
+      <div class="demo" data-app-url="">
+        <div class="demo-head">
+          <p class="braess-label">Interactive demo</p>
+          <a class="btn btn-ghost demo-open" href="#" target="_blank" rel="noopener" hidden>Open in a new tab &#8599;</a>
+        </div>
+        <div class="demo-frame"><p class="demo-soon">Demo coming soon.</p></div>
+        <p class="demo-note" hidden>The demo runs on Streamlit Community Cloud. If it has been idle it may take a few
+          seconds to wake up.</p>
+      </div>
+
+      <ul class="tags"><li>Braess's Paradox</li><li>User Equilibrium</li><li>Network Design</li><li>Traffic Assignment</li><li>Streamlit</li></ul>
+    </article>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>© <span id="year">2026</span> Sanjay Adhikary · Last updated November 2026</p>
+</footer>
+
+<script>
+  // Mobile menu toggle and current year
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  toggle.addEventListener('click', () => {
+    const open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.addEventListener('click', e => { if (e.target.tagName === 'A') links.classList.remove('open'); });
+  document.getElementById('year').textContent = new Date().getFullYear();
+  // Add a soft shadow to the top bar once the page is scrolled
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+<script>
+  // Interactive demos: load the Streamlit app in a frame once its address is filled in.
+  document.querySelectorAll('.demo').forEach(box => {
+    const url = (box.dataset.appUrl || '').trim();
+    if (!url) return;
+    const frame = box.querySelector('.demo-frame');
+    frame.innerHTML = '';
+    const f = document.createElement('iframe');
+    f.src = url + (url.includes('?') ? '&' : '?') + 'embed=true';
+    f.title = 'Interactive demo'; f.loading = 'lazy';
+    frame.appendChild(f);
+    const open = box.querySelector('.demo-open'); open.href = url; open.hidden = false;
+    box.querySelector('.demo-note').hidden = false;
+  });
+</script>
+<!-- Visit counter: GoatCounter (no cookies, no personal data). Your stats: https://sanjay-0105.goatcounter.com -->
+<script data-goatcounter="https://sanjay-0105.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
