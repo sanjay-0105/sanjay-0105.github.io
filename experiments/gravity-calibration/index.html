@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity Model Calibration (Hyman's Method) | Sanjay Adhikary</title>
+<meta name="description" content="Interactive calculator for calibrating a doubly constrained gravity model with Hyman's method, with step-by-step working for every iteration.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fbfaf7; --card:#ffffff; --ink:#1f2328; --muted:#5d6470; --line:#e4e1da;
+    --obs:#1d4e89; --est:#d9822b; --good:#3f7a1f; --accent:#1d4e89; --soft:#f4f2ec; --input:#ffffff; --bd:#cfcbc2;
+    --serif:"Source Serif 4",Georgia,serif; --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14161a; --card:#1c1f25; --ink:#e6e6e3; --muted:#a0a6b0; --line:#2d313a;
+      --obs:#8db4ec; --est:#f0a050; --good:#7fc24a; --accent:#8db4ec; --soft:#23272f; --input:#14161a; --bd:#3a3f49; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15.5px/1.6 var(--sans);background:var(--bg);color:var(--ink)}
+  header{padding:28px 20px 8px;max-width:1150px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:1.9rem;font-family:var(--serif);font-weight:600}
+  .back{display:inline-block;margin-bottom:10px;font-size:.88rem;color:var(--accent);text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .credit{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+  header p{margin:0;color:var(--muted)}
+  main{max-width:1150px;margin:0 auto;padding:12px 20px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+  .card h2{margin:0 0 10px;font-size:1.15rem;font-family:var(--serif);font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:end}
+  label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted);gap:4px}
+  select,input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:7px;background:var(--input);color:var(--ink)}
+  button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ink);cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+  button:hover{filter:brightness(.96)}
+  .grids{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
+  table.m{border-collapse:collapse;margin-top:6px}
+  table.m th,table.m td{padding:3px 4px;text-align:right;font-variant-numeric:tabular-nums}
+  table.m th{color:var(--muted);font-weight:500;font-size:12.5px;text-align:center}
+  table.m input{width:62px;text-align:right}
+  table.m td.num{padding:5px 9px;min-width:62px;border:1px solid var(--line)}
+  table.m tr.tot td,table.m tr.tot th,table.m td.tot{color:var(--muted);border-top:1px solid var(--line)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--soft)}
+  .tile .k{font-size:12px;color:var(--muted)} .tile .v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+  .tile .s{font-size:12px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--card)}
+  summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+  summary::before{content:"▸ ";color:var(--muted)} details[open] summary::before{content:"▾ "}
+  details .body{padding:4px 16px 16px;overflow-x:auto}
+  .eq{font-family:Cambria,'Times New Roman',serif;font-style:italic;background:var(--soft);border-radius:6px;padding:6px 10px;display:inline-block;margin:4px 0 8px}
+  .note{color:var(--muted);font-size:13px}
+  .warn{background:color-mix(in srgb,var(--est) 12%,var(--card));border:1px solid color-mix(in srgb,var(--est) 45%,var(--card));border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+  svg text{font:12px var(--sans);fill:var(--muted)}
+  .legend{display:flex;gap:16px;font-size:13px;margin:4px 0}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  #tip{position:fixed;pointer-events:none;background:#101828;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;display:none;z-index:9}
+  .err{color:#c0392b;font-size:13px;margin-top:8px}
+  .ok{color:var(--good)}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../../experiments.html#gravity-calibration">&larr; All experiments</a>
+  <h1>Gravity Model Calibration <span style="color:var(--muted);font-weight:400">· Hyman's method</span></h1>
+  <p>Doubly constrained gravity model with an exponential deterrence function f(c) = e<sup>−βc</sup>. Enter an observed OD matrix and a cost matrix, pick the number of iterations, and follow every step.</p>
+</header>
+<main>
+
+<section class="card">
+  <h2>1 · Inputs</h2>
+  <div class="row">
+    <label>Number of zones
+      <select id="size"></select></label>
+    <label>Calibration iterations
+      <input id="iters" type="number" min="1" max="20" value="1" style="width:90px"></label>
+    <label>Balancing passes per iteration
+      <input id="passes" type="number" min="1" max="20" value="1" style="width:90px" title="1 pass = A, B, A (the usual textbook hand calculation)"></label>
+    <label>β update rule
+      <select id="rule">
+        <option value="sheet">Simple update: β = 1 / C̄(β)</option>
+        <option value="hyman">Hyman: ratio, then secant (converges)</option>
+      </select></label>
+    <button id="example">Load example (5×5)</button>
+    <button id="clear">Clear</button>
+  </div>
+  <div class="grids" style="margin-top:14px">
+    <div><b>Observed OD matrix T<sub>ij</sub></b> <span class="note">(trips)</span><div id="gridT"></div></div>
+    <div><b>Cost matrix c<sub>ij</sub></b> <span class="note">(time / distance / generalized cost)</span><div id="gridC"></div></div>
+  </div>
+  <div style="margin-top:14px"><button class="primary" id="run">Calibrate</button> <span id="err" class="err"></span></div>
+</section>
+
+<div id="results" style="display:none">
+  <section class="card">
+    <h2>2 · Summary</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="two" style="margin-top:16px">
+      <div><b>Mean trip length vs iteration</b><div id="convChart"></div></div>
+      <div><b>Observed vs modelled trip length distribution</b> <span class="note">(selected iteration)</span><div class="legend"><span><i class="sw" style="background:var(--obs)"></i>Observed</span><span><i class="sw" style="background:var(--est)"></i>Modelled</span></div><div id="distChart"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Step-by-step working</h2>
+    <div class="tabs" id="iterTabs"></div>
+    <div id="steps"></div>
+  </section>
+</div>
+<p class="credit">Experiment 3 &middot; <a href="../../experiments.html">Transportation Experiments</a> &middot; Built by Sanjay Adhikary, IISc, as a teaching aid. Please check results against your own working.</p>
+</main>
+<div id="tip"></div>
+
+<script src="engine.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const fmt = (x, d = 4) => Number.isFinite(x) ? x.toFixed(d) : '—';
+const EXAMPLE = {
+  T: [[20,30,28,36,22],[36,32,24,20,25],[22,34,26,33,36],[21,35,25,25,20],[15,20,17,28,29]],
+  c: [[1.0,1.2,1.8,1.6,1.2],[1.2,1.0,1.5,1.3,1.4],[1.8,1.5,1.0,1.4,1.1],[1.6,1.3,1.4,1.0,1.0],[1.5,1.4,1.2,1.1,1.3]]
+};
+let n = 5, result = null, selIter = 0;
+
+// ---------- input grids ----------
+for (let k = 2; k <= 8; k++) $('#size').add(new Option(`${k} × ${k}`, k, k === 5, k === 5));
+function buildGrid(el, id, vals, step) {
+  let h = '<table class="m"><tr><th></th>' + [...Array(n)].map((_, j) => `<th>${j + 1}</th>`).join('') + '</tr>';
+  for (let i = 0; i < n; i++) {
+    h += `<tr><th>${i + 1}</th>` + [...Array(n)].map((_, j) =>
+      `<td><input type="number" step="${step}" data-g="${id}" data-i="${i}" data-j="${j}" value="${vals?.[i]?.[j] ?? ''}"></td>`).join('') + '</tr>';
+  }
+  el.innerHTML = h + '</table>';
+}
+function setGrids(T, c) { buildGrid($('#gridT'), 'T', T, 1); buildGrid($('#gridC'), 'c', c, 0.1); }
+function readGrid(id) {
+  const m = Array.from({ length: n }, () => Array(n).fill(NaN));
+  document.querySelectorAll(`input[data-g="${id}"]`).forEach(inp => { m[+inp.dataset.i][+inp.dataset.j] = inp.value === '' ? NaN : +inp.value; });
+  return m;
+}
+$('#size').onchange = () => {
+  const T = readGrid('T'), c = readGrid('c'); n = +$('#size').value;
+  const keep = m => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => m[i]?.[j]));
+  setGrids(keep(T), keep(c));
+};
+$('#example').onclick = () => { n = 5; $('#size').value = 5; setGrids(EXAMPLE.T, EXAMPLE.c); $('#iters').value = 1; $('#passes').value = 1; $('#rule').value = 'sheet'; run(); };
+$('#clear').onclick = () => { setGrids(); $('#results').style.display = 'none'; $('#err').textContent = ''; };
+
+// ---------- run ----------
+function run() {
+  const T = readGrid('T'), c = readGrid('c'), err = $('#err');
+  const bad = m => m.some(r => r.some(x => !Number.isFinite(x)));
+  if (bad(T) || bad(c)) return err.textContent = 'Please fill every cell of both matrices.';
+  if (T.some(r => r.some(x => x < 0)) || c.some(r => r.some(x => x <= 0))) return err.textContent = 'Trips must be ≥ 0 and costs must be > 0.';
+  if (T.some(r => r.every(x => x === 0)) || T[0].some((_, j) => T.every(r => r[j] === 0))) return err.textContent = 'Every zone needs at least one trip produced and attracted.';
+  err.textContent = '';
+  const nIter = Math.max(1, Math.min(20, Math.round(+$('#iters').value || 1)));
+  result = GravityEngine.calibrate(T, c, { nIter, passes: Math.max(1, Math.round(+$('#passes').value || 1)), rule: $('#rule').value });
+  result.c = c; result.T = T;
+  selIter = result.iterations.length - 1;
+  render();
+  $('#results').style.display = '';
+}
+$('#run').onclick = run;
+
+// ---------- helpers ----------
+function matTable(M, { d = 3, rowTot, colTot, heat = true, rowH, colH, grand } = {}) {
+  const flat = M.flat(), mx = Math.max(...flat), mn = Math.min(...flat);
+  const col = v => heat ? `style="background:rgba(47,111,219,${(0.05 + 0.4 * (v - mn) / ((mx - mn) || 1)).toFixed(3)})"` : '';
+  let h = '<table class="m"><tr><th></th>' + M[0].map((_, j) => `<th>${colH ? colH[j] : j + 1}</th>`).join('') + (rowTot ? '<th class="tot">Σ</th>' : '') + '</tr>';
+  M.forEach((r, i) => { h += `<tr><th>${rowH ? rowH[i] : i + 1}</th>` + r.map(v => `<td class="num" ${col(v)}>${fmt(v, d)}</td>`).join('') + (rowTot ? `<td class="num tot">${fmt(rowTot[i], d)}</td>` : '') + '</tr>'; });
+  if (colTot) h += '<tr class="tot"><th>Σ</th>' + colTot.map(v => `<td class="num">${fmt(v, d)}</td>`).join('') + (grand !== undefined ? `<td class="num">${fmt(grand, d)}</td>` : '') + '</tr>';
+  return h + '</table>';
+}
+function vecTable(labels, rows) { // rows: [{name, vals, d}]
+  let h = '<table class="m"><tr><th></th>' + labels.map(l => `<th>${l}</th>`).join('') + '</tr>';
+  rows.forEach(r => h += `<tr><th style="text-align:right;white-space:nowrap">${r.name}</th>` + r.vals.map(v => `<td class="num">${fmt(v, r.d ?? 4)}</td>`).join('') + '</tr>');
+  return h + '</table>';
+}
+const idx = [...Array(1)].length; // placeholder to keep linter quiet
+const zones = () => [...Array(n)].map((_, i) => i + 1);
+
+// ---------- charts ----------
+const tip = $('#tip');
+function bindTips(root) {
+  root.querySelectorAll('[data-tip]').forEach(el => {
+    el.onmousemove = e => { tip.style.display = 'block'; tip.innerHTML = el.dataset.tip; tip.style.left = e.clientX + 12 + 'px'; tip.style.top = e.clientY + 12 + 'px'; };
+    el.onmouseleave = () => tip.style.display = 'none';
+  });
+}
+function distChart(obs, est) {
+  const costs = [...new Set([...obs, ...est].map(d => d.cost))].sort((a, b) => a - b);
+  const o = new Map(obs.map(d => [d.cost, d.trips])), e = new Map(est.map(d => [d.cost, d.trips]));
+  const W = 520, H = 280, L = 46, R = 10, Tp = 12, Bm = 38, pw = W - L - R, ph = H - Tp - Bm;
+  const mx = Math.max(...obs.map(d => d.trips), ...est.map(d => d.trips)) * 1.1 || 1;
+  const step = niceStep(mx), ymax = Math.ceil(mx / step) * step, y = v => Tp + ph * (1 - v / ymax);
+  const gw = pw / costs.length, bw = Math.min(26, gw * 0.38);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Observed versus modelled trip length distribution">`;
+  for (let v = 0; v <= ymax + 1e-9; v += step) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(1)}</text>`;
+  costs.forEach((c, k) => {
+    const cx = L + gw * (k + 0.5);
+    [[o.get(c) || 0, 'var(--obs)', 'Observed', -bw], [e.get(c) || 0, 'var(--est)', 'Modelled', 0]].forEach(([v, colr, nm, dx]) =>
+      s += `<rect x="${cx + dx}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" fill="${colr}" rx="2" data-tip="<b>${nm}</b><br>cost ${c}<br>${fmt(v, 1)} trips"/>`);
+    s += `<text x="${cx}" y="${H - Bm + 16}" text-anchor="middle">${c}</text>`;
+  });
+  s += `<text x="${L + pw / 2}" y="${H - 4}" text-anchor="middle">Trip length (cost)</text><text transform="translate(12 ${Tp + ph / 2}) rotate(-90)" text-anchor="middle">Trips</text></svg>`;
+  return s;
+}
+function niceStep(mx) { const p = Math.pow(10, Math.floor(Math.log10(mx / 5))); const r = mx / 5 / p; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p; }
+function convChart(its, cobs) {
+  const W = 520, H = 280, L = 52, R = 14, Tp = 14, Bm = 38, pw = W - L - R, ph = H - Tp - Bm;
+  const vals = its.map(i => i.cest.mean), all = [...vals, cobs];
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.3 || 0.05; lo -= pad; hi += pad;
+  const y = v => Tp + ph * (1 - (v - lo) / (hi - lo)), x = k => its.length === 1 ? L + pw / 2 : L + pw * k / (its.length - 1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Modelled mean trip length by iteration">`;
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(3)}</text>`; }
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(cobs)}" y2="${y(cobs)}" stroke="var(--obs)" stroke-dasharray="6 4" stroke-width="2"/><text x="${W - R}" y="${y(cobs) - 6}" text-anchor="end" style="fill:var(--obs)">Observed ${fmt(cobs, 4)}</text>`;
+  if (its.length > 1) s += `<polyline fill="none" stroke="var(--est)" stroke-width="2.5" points="${vals.map((v, k) => x(k) + ',' + y(v)).join(' ')}"/>`;
+  vals.forEach((v, k) => s += `<circle cx="${x(k)}" cy="${y(v)}" r="6" fill="var(--est)" stroke="var(--card)" stroke-width="2" style="cursor:pointer" data-k="${k}" data-tip="<b>Iteration ${k + 1}</b><br>β = ${fmt(its[k].beta, 4)}<br>C̄ modelled = ${fmt(v, 4)}<br>gap = ${fmt(cobs - v, 4)}"/><text x="${x(k)}" y="${H - Bm + 16}" text-anchor="middle">${k + 1}</text>`);
+  s += `<text x="${L + pw / 2}" y="${H - 4}" text-anchor="middle">Iteration (click a point to open it)</text></svg>`;
+  return s;
+}
+
+// ---------- render ----------
+function render() {
+  const r = result, its = r.iterations, last = its[its.length - 1];
+  $('#tiles').innerHTML = [
+    ['Observed mean trip length', fmt(r.cobs.mean, 5), `Σ T·c = ${fmt(r.cobs.num, 2)} over ${fmt(r.total, 0)} trips`],
+    ['Initial β₀ = 1 / C̄ₒ', fmt(r.beta0, 5), ''],
+    [`Modelled mean (iteration ${its.length})`, fmt(last.cest.mean, 5), `gap ${fmt(last.diff, 4)}`],
+    ['Updated β', fmt(last.nextBeta, 5), $('#rule').selectedOptions[0].text]
+  ].map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  $('#convChart').innerHTML = convChart(its, r.cobs.mean);
+  $('#convChart').querySelectorAll('circle').forEach(c => c.addEventListener('click', () => { selIter = +c.dataset.k; renderIter(); }));
+  bindTips($('#convChart'));
+  $('#iterTabs').innerHTML = its.map((_, k) => `<button data-k="${k}">Iteration ${k + 1}</button>`).join('');
+  $('#iterTabs').querySelectorAll('button').forEach(b => b.onclick = () => { selIter = +b.dataset.k; renderIter(); });
+  renderIter();
+}
+
+function renderIter() {
+  const r = result, it = r.iterations[selIter], z = zones(), first = selIter === 0;
+  document.querySelectorAll('#iterTabs button').forEach((b, k) => b.classList.toggle('on', k === selIter));
+  $('#distChart').innerHTML = distChart(r.obsDist, it.estDist); bindTips($('#distChart'));
+  const dist = r.obsDist, st = it.stages;
+  const sec = (title, body, open) => `<details ${open ? 'open' : ''}><summary>${title}</summary><div class="body">${body}</div></details>`;
+  let h = '';
+  if (first) {
+    h += sec('Step I · Observed trip length distribution',
+      `<p class="note">Trips are grouped by the cost (trip length) of the cell they sit in.</p>` +
+      vecTable(dist.map(d => d.cost), [{ name: 'Observed trips', vals: dist.map(d => d.trips), d: 0 }]) + `<p class="note">Σ T<sub>ij</sub> = ${fmt(r.total, 0)}</p>`);
+    h += sec('Step II · Observed mean trip length',
+      `<span class="eq">C̄ₒ = ΣΣ T<sub>ij</sub>·c<sub>ij</sub> / ΣΣ T<sub>ij</sub> = ${fmt(r.cobs.num, 2)} / ${fmt(r.total, 0)} = <b>${fmt(r.cobs.mean, 5)}</b></span>`);
+    h += sec('Step III · Initial impedance parameter',
+      `<span class="eq">β₀ = 1 / C̄ₒ = 1 / ${fmt(r.cobs.mean, 5)} = <b>${fmt(r.beta0, 5)}</b></span>`);
+  }
+  h += sec(`Step ${first ? 'IV' : 'I'} · Friction factor matrix, β = ${fmt(it.beta, 5)}`,
+    `<span class="eq">f(c<sub>ij</sub>) = e<sup>−β·c<sub>ij</sub></sup></span>` + matTable(it.f, { d: 4 }));
+  // balancing
+  let b = `<span class="eq">A<sub>i</sub> = 1 / Σ<sub>j</sub> B<sub>j</sub>·D<sub>j</sub>·f(c<sub>ij</sub>)</span> &nbsp; <span class="eq">B<sub>j</sub> = 1 / Σ<sub>i</sub> A<sub>i</sub>·O<sub>i</sub>·f(c<sub>ij</sub>)</span>` +
+    `<p class="note">Row totals O<sub>i</sub> and column totals D<sub>j</sub> come from the observed matrix. Start with B<sub>j</sub> = 1.</p>` +
+    vecTable(z, [{ name: 'O<sub>i</sub>', vals: r.O, d: 0 }]) + '<br>' + vecTable(z, [{ name: 'D<sub>j</sub>', vals: r.D, d: 0 }]);
+  st.forEach(s => b += `<p style="margin:14px 0 2px"><b>${s.label}</b></p>` + vecTable(z, [{ name: 'A<sub>i</sub>', vals: s.A, d: 6 }, { name: 'B<sub>j</sub>', vals: s.B, d: 5 }]));
+  h += sec(`Step ${first ? 'V' : 'II'} · Balancing factors`, b);
+  const maxErr = Math.max(...it.rowSum.map((v, i) => Math.abs(v - r.O[i])), ...it.colSum.map((v, j) => Math.abs(v - r.D[j])));
+  h += sec(`Step ${first ? 'VI' : 'III'} · Modelled trip matrix`,
+    `<span class="eq">T<sub>ij</sub> = A<sub>i</sub>·O<sub>i</sub>·B<sub>j</sub>·D<sub>j</sub>·f(c<sub>ij</sub>)</span>` +
+    matTable(it.Tm, { d: 2, rowTot: it.rowSum, colTot: it.colSum, grand: it.rowSum.reduce((a, x) => a + x, 0) }) +
+    `<p class="note">Targets: O<sub>i</sub> = ${r.O.join(', ')} · D<sub>j</sub> = ${r.D.join(', ')}. Largest marginal error after this iteration: <b class="${maxErr < 0.5 ? 'ok' : ''}">${fmt(maxErr, 3)}</b> trips.</p>`, true);
+  h += sec(`Step ${first ? 'VI(b)' : 'IV'} · Observed vs modelled trip length distribution`,
+    vecTable(it.estDist.map(d => d.cost), [{ name: 'Observed', vals: it.estDist.map(d => (r.obsDist.find(o => o.cost === d.cost) || { trips: 0 }).trips), d: 1 }, { name: 'Modelled', vals: it.estDist.map(d => d.trips), d: 1 }]) +
+    `<p class="note">Bars for this iteration are shown in the chart above.</p>`, true);
+  const rule = $('#rule').value;
+  h += sec(`Step ${first ? 'VII' : 'V'} · Modelled mean trip length and β update`,
+    `<span class="eq">C̄(β) = ΣΣ T<sub>ij</sub>·c<sub>ij</sub> / ΣΣ T<sub>ij</sub> = ${fmt(it.cest.num, 4)} / ${fmt(it.cest.den, 2)} = <b>${fmt(it.cest.mean, 5)}</b></span><br>` +
+    `<span class="eq">Difference = C̄ₒ − C̄(β) = ${fmt(r.cobs.mean, 5)} − ${fmt(it.cest.mean, 5)} = <b>${fmt(it.diff, 5)}</b></span><br>` +
+    `<span class="eq">Updated β = ${rule === 'sheet' ? `1 / C̄(β) = 1 / ${fmt(it.cest.mean, 5)}` : (selIter === 0 ? `β·C̄(β) / C̄ₒ` : 'secant interpolation on the last two (β, C̄) pairs')} = <b>${fmt(it.nextBeta, 5)}</b></span>` +
+    (rule === 'sheet' ? `<div class="warn">Note: this is the simple textbook update (β = 1/C̄(β)). Strictly, Hyman's method rescales β so that the modelled mean cost <i>converges to the observed</i> one; here the modelled mean is below the observed one, so β should <i>decrease</i>, but 1/C̄(β) increases it. Switch the rule to "Hyman" to see the converging version.</div>` : ''), true);
+  $('#steps').innerHTML = h;
+}
+
+setGrids(EXAMPLE.T, EXAMPLE.c);
+run();
+</script>
+</body>
+</html>

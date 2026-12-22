@@ -471,3 +471,9 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
 .net14-svg .junction text { font: 600 12px var(--sans); fill: var(--muted); text-anchor: middle; }
 .net14-svg .zone circle { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
 .net14-svg .zone text { font: 600 14px var(--sans); fill: var(--text); text-anchor: middle; }
+.exp-fig .gc-svg { width: 100%; max-width: 420px; height: auto; }
+.gc-svg .axis { stroke: var(--muted); stroke-width: 1.5; }
+.gc-svg .obs rect, .gc-svg .obs-k { fill: var(--accent); }
+.gc-svg .est rect, .gc-svg .est-k { fill: #d9822b; }
+.gc-svg text { font: 500 11px var(--sans); fill: var(--muted); }
+.gc-svg .lab { text-anchor: middle; }
