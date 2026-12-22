@@ -372,23 +372,20 @@ function sessRow(x) {
   const [ic, nm, c] = KINDS[x.kind] || KINDS.other, t = s => s.slice(11, 16);
   const span = x.start.slice(0, 10) === dayOf(x) ? '' : ` <span class="mute">(from ${x.start.slice(5, 10)})</span>`;
   return `<div class="chk"><div class="t"><span class="tag ${c}">${ic} ${nm}</span>${x.label ? ' ' + esc(x.label) : ''}<br>
-    <b>${t(x.start)}</b> → <b>${x.end ? t(x.end) : '…'}</b>${span} <span class="mute">${x.end ? hm(durMin(x)) : 'in progress'}</span></div>
-    ${x.end ? '' : `<button class="btn sm" data-a="sess-stop" data-id="${x.id}">Stop</button>`}
+    <b>${t(x.start)}</b> → <b>${x.end ? t(x.end) : '…'}</b>${span} <span class="mute">${x.end ? hm(durMin(x)) : 'no end time — tap ✎ to fix'}</span></div>
     <button class="x" data-a="sess-edit" data-id="${x.id}" title="Edit">✎</button><button class="x" data-a="del" data-c="sessions" data-id="${x.id}" title="Delete">✕</button></div>`;
 }
 function vTime() {
   const d = vstate.date, n = vstate.trange || 7, t = today();
-  const open = list('sessions').filter(x => !x.end), day = sessOn(d).filter(x => x.end), td = timeDay(d);
+  const day = sessOn(d), td = timeDay(d);
   const days = Array.from({ length: n }, (_, i) => timeDay(addDays(t, -i)));
   const mains = days.filter(x => x.main);
   const bed = mains.map(x => { const m = tod(x.main.start); return m < 720 ? m + 1440 : m; }), wake = mains.map(x => tod(x.main.end));
   const sb = sdev(bed), reg = sb == null ? '–' : sb <= 30 ? 'Very regular' : sb <= 60 ? 'Fairly regular' : 'Irregular';
   const sleepDays = days.filter(x => x.sleep > 0);
-  return `<div class="card"><div class="mute" style="margin-bottom:8px">Start a session now, or add one with exact times.</div>
-      <div class="row">${['sleep', 'study', 'sport'].map(k => `<button class="btn ghost" data-a="sess-start" data-k="${k}">${KINDS[k][0]} Start ${KINDS[k][1].toLowerCase()}</button>`).join('')}</div>
-      <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="sess-last">🌙 Log last night's sleep</button><button class="btn ghost sm" data-a="sess-new">+ Add session</button></div></div>
-    ${open.length ? `<div class="card"><h3>In progress</h3>${open.map(sessRow).join('')}</div>` : ''}
-    ${dateBar()}
+  return `${dateBar()}
+    <div class="card"><div class="mute" style="margin-bottom:8px">Add what you did on ${d === t ? 'today' : fmtDate(d)} (enter times after the fact):</div>
+      <div class="row">${['sleep', 'study', 'sport', 'other'].map(k => `<button class="btn ghost" data-a="sess-add" data-k="${k}">+ ${KINDS[k][0]} ${KINDS[k][1]}</button>`).join('')}</div></div>
     <div class="stats"><div class="stat"><small>Sleep</small><b>${hm(td.sleep)}</b></div><div class="stat"><small>Study</small><b>${hm(td.study)}</b></div>
       <div class="stat"><small>Sport</small><b>${hm(td.sport)}</b></div><div class="stat"><small>Bed → wake</small><b style="font-size:1.2rem">${td.main ? td.main.start.slice(11, 16) + ' → ' + td.main.end.slice(11, 16) : '–'}</b></div></div>
     <div class="card"><h3>Sessions ending ${d === t ? 'today' : fmtDate(d)}</h3>${day.map(sessRow).join('') || '<div class="mute">Nothing logged for this day.</div>'}</div>
@@ -487,10 +484,18 @@ const F = {
     { k: 'min', l: 'Minimum', t: 'number', req: 1 }, { k: 'std', l: 'Standard', t: 'number', req: 1 }, { k: 'stretch', l: 'Stretch', t: 'number', req: 1 }]
 };
 
+// Sessions are entered after the fact: pick the day it ENDED + start/end clock times.
+// If the start time is later than the end time, it began the previous day (e.g. sleep 22:30 → 02:30).
 F.sess = [{ k: 'kind', l: 'Type', t: 'select', o: Object.entries(KINDS).map(([k, v]) => [k, v[1]]), def: 'study' },
   { k: 'label', l: 'Details (sport name, subject…)', ph: 'Badminton, Thesis writing…' },
-  { k: 'start', l: 'Start', t: 'datetime-local', req: 1 }, { k: 'end', l: 'End (leave empty if still going)', t: 'datetime-local' }];
-const checkSess = o => o.end && new Date(o.end) <= new Date(o.start) ? 'End must be after the start' : '';
+  { k: 'date', l: 'Day it ended', t: 'date', req: 1 },
+  { k: 'st', l: 'From (time)', t: 'time', req: 1 }, { k: 'et', l: 'To (time)', t: 'time', req: 1 }];
+const sessForm = (title, init, id) => openForm(title, F.sess, init, o => {
+  if (o.st === o.et) return 'Start and end time are the same';
+  const rec = { kind: o.kind, label: o.label, end: o.date + 'T' + o.et, start: (o.st > o.et ? addDays(o.date, -1) : o.date) + 'T' + o.st };
+  if (id) rec.id = id; put('sessions', rec);
+}, '<div class="mute" style="margin:-4px 0 10px">If “From” is later than “To”, it started the previous day (e.g. sleep 22:30 → 02:30).</div>');
+const sessInit = (kind, d) => ({ kind, date: d, st: kind === 'sleep' ? '23:00' : '', et: kind === 'sleep' ? '07:00' : '' });
 
 const SEED = [['PhD / Research', 'hrs', 1, 4, 6], ['Skill development', 'min', 15, 45, 90], ['Reading', 'pages', 5, 15, 30],
   ['Exercise', 'min', 10, 30, 45], ['Personal projects', 'min', 15, 60, 120], ['Meditation', 'min', 5, 10, 20]];
@@ -510,12 +515,9 @@ const A = {
   'act-new': () => openForm('New activity', F.act, {}, o => put('activities', { ...o, order: acts().length })),
   'act-edit': e => openForm('Edit activity', F.act, S.activities[e.id], o => put('activities', { id: e.id, ...o })),
   trange: e => { vstate.trange = +e.v; render(); },
-  'sess-start': e => { if (list('sessions').some(x => !x.end && x.kind === e.k)) return toast('A ' + e.k + ' session is already running'); put('sessions', { kind: e.k, label: '', start: nowDt(), end: '' }); render(); },
-  'sess-stop': e => { put('sessions', { id: e.id, end: nowDt() }); render(); },
-  'sess-new': () => openForm('Add session', F.sess, { start: nowDt() }, o => checkSess(o) || put('sessions', o)),
-  'sess-edit': e => openForm('Edit session', F.sess, S.sessions[e.id], o => checkSess(o) || put('sessions', { id: e.id, ...o })),
-  'sess-last': () => { const d = vstate.date;     // night before the selected day, 23:00 → 07:00
-    openForm("Last night's sleep", F.sess, { kind: 'sleep', start: addDays(d, -1) + 'T23:00', end: d + 'T07:00' }, o => checkSess(o) || put('sessions', o)); },
+  'sess-add': e => sessForm('Add ' + KINDS[e.k][1].toLowerCase(), sessInit(e.k, vstate.date)),
+  'sess-edit': e => { const x = S.sessions[e.id];
+    sessForm('Edit session', { kind: x.kind, label: x.label, date: dayOf(x), st: x.start.slice(11, 16), et: x.end ? x.end.slice(11, 16) : '' }, e.id); },
   seed: () => { SEED.forEach(([name, unit, min, std, stretch], i) => put('activities', { name, unit, min, std, stretch, order: i })); render(); toast('Sample targets loaded — edit them to fit you'); },
   day: e => { vstate.date = +e.n === 0 ? today() : addDays(vstate.date, +e.n); render(); },
   dtype: e => { saveLog({ ...getLog(vstate.date), type: e.v }); render(); },
