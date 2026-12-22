@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transportation Experiments | Sanjay Adhikary</title>
-  <meta name="description" content="Interactive transportation experiments by Sanjay Adhikary: Braess's paradox and traffic assignment methods.">
+  <meta name="description" content="Interactive transportation experiments by Sanjay Adhikary: Braess's paradox, traffic assignment methods and gravity model calibration.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,6 +56,12 @@
         <span class="exp-tile-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 10H38V38H10ZM24 10V38M10 24H38M10 10L24 24M38 24L24 38"/><circle cx="10" cy="10" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="38" cy="10" r="3"/><circle cx="10" cy="24" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="38" cy="24" r="3"/><circle cx="10" cy="38" r="3"/><circle cx="24" cy="38" r="3"/><circle cx="38" cy="38" r="3"/></svg></span>
         <span class="exp-tile-text"><span class="exp-tile-num">Experiment 2</span>
           <strong>Traffic Assignment</strong><span>How do trips spread over a road network?</span></span>
+        <span class="exp-tile-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="exp-tile" href="#gravity-calibration">
+        <span class="exp-tile-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="24" r="7"/><circle cx="38" cy="24" r="4"/><path d="M19 24H34" class="hl"/><path d="M8 42Q24 30 40 42"/></svg></span>
+        <span class="exp-tile-text"><span class="exp-tile-num">Experiment 3</span>
+          <strong>Gravity Model Calibration</strong><span>How is trip distribution fitted to observed trips?</span></span>
         <span class="exp-tile-go" aria-hidden="true">&rarr;</span>
       </a>
     </nav>
@@ -220,6 +226,29 @@
         <figcaption>The network: zones 1&ndash;5 (circles), intersections 6&ndash;14, link travel times in minutes beside each arrow and capacities in the green labels.</figcaption>
       </figure>
       <ul class="tags"><li>Traffic Assignment</li><li>Shortest Paths</li><li>Capacity Restraint</li></ul>
+    </article>
+
+    <article class="experiment exp-detail" id="gravity-calibration">
+      <p class="exp-back"><a href="#experiments-list">&larr; All experiments</a></p>
+      <p class="exp-tile-num">Experiment 3</p>
+      <h3>Gravity Model Calibration</h3>
+      <p class="exp-hook">How is trip distribution fitted to observed trips?</p>
+      <p>Enter an observed origin&ndash;destination matrix and a cost matrix for 2 to 8 zones, then calibrate a doubly constrained gravity model with Hyman's method. Choose how many iterations to run and follow every step: the friction factors, the balancing factors, the modelled trip matrix, and how the modelled trip length distribution and mean trip length move after each iteration.</p>
+      <p class="exp-launch">
+        <a class="btn" href="experiments/gravity-calibration/index.html" target="_blank" rel="noopener">Launch experiment &#8599;</a>
+        <span>Opens in a new tab. Runs entirely in your browser, with nothing to install.</span>
+      </p>
+      <figure class="exp-fig">
+        <svg class="gc-svg" viewBox="0 0 420 200" role="img" aria-label="Bar chart comparing observed and modelled trip counts across trip lengths, with the modelled bars close to the observed bars.">
+          <line class="axis" x1="30" y1="170" x2="405" y2="170"/>
+          <g class="obs"><rect x="45" y="50" width="16" height="120"/><rect x="95" y="104" width="16" height="66"/><rect x="145" y="68" width="16" height="102"/><rect x="195" y="88" width="16" height="82"/><rect x="245" y="70" width="16" height="100"/><rect x="295" y="98" width="16" height="72"/><rect x="345" y="114" width="16" height="56"/></g>
+          <g class="est"><rect x="63" y="42" width="16" height="128"/><rect x="113" y="110" width="16" height="60"/><rect x="163" y="62" width="16" height="108"/><rect x="213" y="97" width="16" height="73"/><rect x="263" y="76" width="16" height="94"/><rect x="313" y="102" width="16" height="68"/><rect x="363" y="118" width="16" height="52"/></g>
+          <text class="lab" x="217" y="192">Trip length (cost)</text>
+          <g class="key"><rect class="obs-k" x="300" y="8" width="10" height="10"/><text x="315" y="17">Observed</text><rect class="est-k" x="300" y="26" width="10" height="10"/><text x="315" y="35">Modelled</text></g>
+        </svg>
+        <figcaption>An illustration of what you compare: the observed and modelled trip length distributions (not real output).</figcaption>
+      </figure>
+      <ul class="tags"><li>Gravity Model</li><li>Trip Distribution</li><li>Hyman's Method</li></ul>
     </article>
   </section>
 
