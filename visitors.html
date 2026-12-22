@@ -31,7 +31,6 @@
       <li><a href="radar.html">Research Radar</a></li>
       <li><a href="news.html">News</a></li>
       <li><a href="visitors.html" aria-current="page">Visitor's Corner</a></li>
-      <li><a href="cv.html">CV</a></li>
     </ul>
   </nav>
 </header>
@@ -109,8 +108,7 @@
       { label: 'Talks', paths: ['/talks.html'], c: '#c24a6a' },
       { label: 'Research Radar', paths: ['/radar.html'], c: '#4b5bd6' },
       { label: 'News', paths: ['/news.html'], c: '#b0562a' },
-      { label: "Visitor's Corner", paths: ['/visitors.html', '/coursework.html'], c: '#1f9bb0' },
-      { label: 'CV', paths: ['/cv.html'], c: '#6b7a90' }
+      { label: "Visitor's Corner", paths: ['/visitors.html', '/coursework.html'], c: '#1f9bb0' }
     ];
     const num = s => parseInt(String(s ?? '0').replace(/[^0-9]/g, ''), 10) || 0;
     const get = path => fetch(BASE + encodeURIComponent(path) + '.json').then(r => r.ok ? r.json() : { count: 0 }).then(d => num(d.count)).catch(() => null);

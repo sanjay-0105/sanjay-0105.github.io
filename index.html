@@ -13,7 +13,7 @@
 <script>
   // Old one-page links (e.g. sanjay-0105.github.io/#projects) now go to the matching page.
   const oldLinks = { '#thesis': 'thesis.html', '#projects': 'projects.html', '#publications': 'publications.html',
-    '#teaching': 'teaching.html', '#talks': 'talks.html', '#visitors': 'visitors.html', '#cv': 'cv.html' };
+    '#teaching': 'teaching.html', '#talks': 'talks.html', '#visitors': 'visitors.html', '#cv': 'files/cv.pdf' };
   if (oldLinks[location.hash]) location.replace(oldLinks[location.hash]);
 </script>
 </head>
@@ -37,7 +37,6 @@
       <li><a href="radar.html">Research Radar</a></li>
       <li><a href="news.html">News</a></li>
       <li><a href="visitors.html">Visitor's Corner</a></li>
-      <li><a href="cv.html">CV</a></li>
     </ul>
   </nav>
 </header>
@@ -65,6 +64,7 @@
 
       <!-- EDIT: delete any link you don't use -->
       <ul class="links">
+        <li><a href="files/cv.pdf" target="_blank" rel="noopener">CV</a></li>
         <li><a href="mailto:sanjaya@iisc.ac.in">Email</a></li>
         <li><a href="https://scholar.google.com/">Google Scholar</a></li>
         <li><a href="https://github.com/sanjay-0105">GitHub</a></li>
@@ -109,28 +109,24 @@
           <text x="80" y="122" text-anchor="middle">Thesis</text>
         </a>
         <a href="projects.html" class="station" aria-label="Projects">
-          <circle cx="220" cy="90" r="9"/>
-          <text x="220" y="66" text-anchor="middle">Projects</text>
+          <circle cx="248" cy="90" r="9"/>
+          <text x="248" y="66" text-anchor="middle">Projects</text>
         </a>
         <a href="publications.html" class="station" aria-label="Publications">
-          <circle cx="360" cy="90" r="9"/>
-          <text x="360" y="122" text-anchor="middle">Publications</text>
+          <circle cx="416" cy="90" r="9"/>
+          <text x="416" y="122" text-anchor="middle">Publications</text>
         </a>
         <a href="teaching.html" class="station" aria-label="Teaching">
-          <circle cx="500" cy="90" r="9"/>
-          <text x="500" y="66" text-anchor="middle">Teaching</text>
+          <circle cx="584" cy="90" r="9"/>
+          <text x="584" y="66" text-anchor="middle">Teaching</text>
         </a>
         <a href="talks.html" class="station" aria-label="Talks">
-          <circle cx="640" cy="90" r="9"/>
-          <text x="640" y="122" text-anchor="middle">Talks</text>
+          <circle cx="752" cy="90" r="9"/>
+          <text x="752" y="122" text-anchor="middle">Talks</text>
         </a>
         <a href="visitors.html" class="station" aria-label="Visitor's Corner">
-          <circle cx="780" cy="90" r="9"/>
-          <text x="780" y="66" text-anchor="middle">Visitor's Corner</text>
-        </a>
-        <a href="cv.html" class="station" aria-label="CV">
           <circle cx="920" cy="90" r="9"/>
-          <text x="920" y="122" text-anchor="middle">CV</text>
+          <text x="920" y="66" text-anchor="middle">Visitor's Corner</text>
         </a>
       </svg>
     </div>
@@ -188,12 +184,6 @@
         <span class="explore-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
         <h3>Visitor's Corner</h3>
         <p>Share your thoughts and feedback.</p>
-        <span class="explore-go" aria-hidden="true">&rarr;</span>
-      </a>
-      <a class="explore-card" href="cv.html" style="--c:#6b7a90; --i:9">
-        <span class="explore-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 16c.6-2 2-3 3.5-3s2.9 1 3.5 3"/></svg></span>
-        <h3>CV</h3>
-        <p>Download my full curriculum vitae.</p>
         <span class="explore-go" aria-hidden="true">&rarr;</span>
       </a>
     </div>
