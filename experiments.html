@@ -41,26 +41,21 @@
   <!-- ================= TRANSPORTATION EXPERIMENTS ================= -->
   <section id="experiments">
     <h2>Transportation Experiments</h2>
-    <p class="section-intro">Small interactive models of classic ideas in transportation, to explore by changing the inputs yourself.</p>
+    <p class="section-intro">Small interactive models of classic ideas in transportation. Each one opens in a new tab, where you can run it yourself.</p>
 
-    <!-- TO ADD AN EXPERIMENT: copy one <article class="experiment"> ... </article> block and edit it. -->
-    <article class="experiment" id="braess">
-      <h3>Braess's Paradox: When a New Road Makes Everyone Slower</h3>
-      <div class="experiment-intro">
-        <div>
-          <p>In 1968 the mathematician Dietrich Braess showed that adding a road to a congested network can make
-            every driver's trip <em>longer</em>. Each driver simply picks the fastest route for themselves, and the
-            resulting user equilibrium, where no one can save time by switching alone, need not be good for the
-            group as a whole.</p>
-          <p>In this example 6 drivers travel from node 1 to node 4. Roads 1&rarr;2 and 3&rarr;4 take
-            10<i>x</i> minutes and roads 1&rarr;3 and 2&rarr;4 take 50&nbsp;+&nbsp;<i>x</i> minutes, where <i>x</i> is the
-            number of drivers on that road. Without the connector, drivers split 3/3 between the two routes and
-            everyone takes <strong>83 minutes</strong>. Opening a connector between nodes 2 and 3 (10&nbsp;+&nbsp;<i>x</i>,
-            usable either way) tempts drivers onto the shortcut until all three routes carry 2 drivers each and
-            take <strong>92 minutes</strong>. No one can do better by switching alone, yet everyone is
-            9 minutes slower than before the road was built.</p>
-        </div>
-        <figure class="braess-fig">
+    <!-- TO ADD AN EXPERIMENT: copy one <article class="experiment exp-card"> ... </article> block,
+         change the text, the diagram and the "Launch experiment" link. -->
+    <article class="experiment exp-card" id="braess">
+      <div class="exp-text">
+        <h3>Braess's Paradox</h3>
+          <p>Can building a new road make traffic worse? Six drivers travel from node 1 to node 4, each choosing the quickest route for themselves. Let them settle, then open a new connector road and see what happens to everyone's travel time.</p>
+        <p class="exp-launch">
+          <a class="btn" href="https://braess-paradox-tbj4neyxd7mkwxkvzxtqtw.streamlit.app/" target="_blank" rel="noopener">Launch experiment &#8599;</a>
+          <span>Opens in a new tab. If it has been idle, it takes a few seconds to wake up.</span>
+        </p>
+        <ul class="tags"><li>Braess's Paradox</li><li>User Equilibrium</li><li>Network Design</li></ul>
+      </div>
+      <figure class="exp-fig">
           <svg class="braess-svg" viewBox="0 0 420 250" role="img" aria-labelledby="braessTitle">
             <title id="braessTitle">Network with four nodes: roads 1 to 2 and 3 to 4 cost 10x, roads 2 to 4 and 1 to 3 cost 50 plus x, and a connector between 2 and 3 costs 10 plus x.</title>
             <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
@@ -80,74 +75,58 @@
             <g class="node"><circle cx="375" cy="125" r="15"/><text x="375" y="130">4</text></g>
             <text class="od" x="45" y="160">Origin</text><text class="od" x="375" y="160">Destination</text>
           </svg>
-          <figcaption>The network. The dashed connector is the "new road".</figcaption>
-        </figure>
-      </div>
-
-      <div class="braess-compare">
-        <div class="braess-case">
-          <p class="braess-label">Without the connector</p>
-          <p class="braess-time">83 <span>min</span></p>
-          <p>Routes 1&rarr;2&rarr;4 and 1&rarr;3&rarr;4 carry 3 drivers each.</p>
-        </div>
-        <div class="braess-arrow" aria-hidden="true">&rarr;</div>
-        <div class="braess-case braess-worse">
-          <p class="braess-label">With the connector</p>
-          <p class="braess-time">92 <span>min</span></p>
-          <p>Routes 1&rarr;2&rarr;4, 1&rarr;3&rarr;4 and 1&rarr;2&rarr;3&rarr;4 carry 2 drivers each.</p>
-        </div>
-      </div>
-
-      <!-- INTERACTIVE DEMO: paste your Streamlit app address (e.g. https://your-app.streamlit.app) into data-app-url below.
-           Leave it empty until the app is deployed; the page then shows "Demo coming soon". -->
-      <div class="demo" data-app-url="https://braess-paradox-tbj4neyxd7mkwxkvzxtqtw.streamlit.app/">
-        <div class="demo-head">
-          <p class="braess-label">Interactive demo</p>
-          <a class="btn btn-ghost demo-open" href="#" target="_blank" rel="noopener" hidden>Open in a new tab &#8599;</a>
-        </div>
-        <div class="demo-frame"><p class="demo-soon">Demo coming soon.</p></div>
-        <p class="demo-note" hidden>The demo runs on Streamlit Community Cloud. If it has been idle it may take a few
-          seconds to wake up.</p>
-      </div>
-
-      <ul class="tags"><li>Braess's Paradox</li><li>User Equilibrium</li><li>Network Design</li><li>Traffic Assignment</li><li>Streamlit</li></ul>
+        <figcaption>The network. The dashed link is the new road.</figcaption>
+      </figure>
     </article>
 
-    <article class="experiment" id="traffic-assignment">
-      <h3>Traffic Assignment: Loading Trips onto a 14-Node Network</h3>
-      <div class="experiment-intro">
-        <div>
-          <p>Traffic assignment answers a simple question: given how many trips go from each origin zone to each
-            destination zone, which routes do they take and how loaded does each road become? This demo uses a
-            hypothetical network with 5 zones and 9 intersections, a travel time and a capacity on every link, and a
-            5&nbsp;&times;&nbsp;5 origin&ndash;destination (OD) matrix that you can edit.</p>
-          <p>You can first look at the <strong>shortest path</strong> or the <strong>K shortest paths</strong> between any
-            OD pair, highlighted on the network with their travel times. Then load the whole matrix, or only the pairs
-            you pick, with three methods: <strong>all-or-nothing</strong> (every trip takes the shortest path),
-            <strong>multipath</strong> (trips split over the three shortest routes in inverse proportion to travel time),
-            and <strong>capacity-restrained incremental</strong> assignment (demand is loaded in 50%, 25% or smaller
-            steps, and link times are recomputed after each step with <i>t</i>&nbsp;=&nbsp;<i>t</i><sub>f</sub>[1&nbsp;+&nbsp;0.10(<i>v</i>/<i>c</i>)<sup>3</sup>]).</p>
-          <p>Link flows are drawn against capacity, so over-capacity links show up in red. In the incremental method
-            you can also see which OD pairs switch routes as the network fills up.</p>
-        </div>
-        <ul class="stat-list">
-          <li><strong>14</strong> nodes, 5 of them zones</li>
-          <li><strong>4</strong> ways to route: shortest path, K paths, multipath, incremental</li>
-          <li><strong>5&times;5</strong> editable OD matrix</li>
-        </ul>
+    <article class="experiment exp-card" id="traffic-assignment">
+      <div class="exp-text">
+        <h3>Traffic Assignment on a 14-Node Network</h3>
+          <p>How do trips spread over a road network? Load an origin&ndash;destination matrix onto a test network with five zones, compare all-or-nothing, multipath and capacity-restrained incremental assignment, and see which roads end up over capacity.</p>
+        <p class="exp-launch">
+          <a class="btn" href="https://traffic-assignment-network-qcqqsgph2ncwaw7xdipzud.streamlit.app/" target="_blank" rel="noopener">Launch experiment &#8599;</a>
+          <span>Opens in a new tab. If it has been idle, it takes a few seconds to wake up.</span>
+        </p>
+        <ul class="tags"><li>Traffic Assignment</li><li>Shortest Paths</li><li>Capacity Restraint</li></ul>
       </div>
-
-      <div class="demo demo-tall" data-app-url="https://traffic-assignment-network-qcqqsgph2ncwaw7xdipzud.streamlit.app/">
-        <div class="demo-head">
-          <p class="braess-label">Interactive demo</p>
-          <a class="btn btn-ghost demo-open" href="#" target="_blank" rel="noopener" hidden>Open in a new tab &#8599;</a>
-        </div>
-        <div class="demo-frame"><p class="demo-soon">Demo coming soon.</p></div>
-        <p class="demo-note" hidden>The demo runs on Streamlit Community Cloud. If it has been idle it may take a few
-          seconds to wake up. Use the sidebar (the arrow at the top left of the demo) to choose the method.</p>
-      </div>
-
-      <ul class="tags"><li>Traffic Assignment</li><li>Shortest Path</li><li>Multipath Assignment</li><li>Incremental Assignment</li><li>Capacity Restraint</li><li>Streamlit</li></ul>
+      <figure class="exp-fig">
+          <svg class="exp-svg net14-svg" viewBox="60 -4 340 290" role="img" aria-label="Sketch of the test network: nine intersections in a three-by-three grid with two diagonal links, and five zones connected around the edge.">
+            <line class="road" x1="90" y1="50" x2="200" y2="50"/>
+            <line class="road" x1="200" y1="50" x2="310" y2="50"/>
+            <line class="road" x1="90" y1="50" x2="90" y2="140"/>
+            <line class="road" x1="90" y1="50" x2="200" y2="140"/>
+            <line class="road" x1="200" y1="50" x2="200" y2="140"/>
+            <line class="road" x1="310" y1="50" x2="310" y2="140"/>
+            <line class="road" x1="90" y1="140" x2="200" y2="140"/>
+            <line class="road" x1="200" y1="140" x2="310" y2="140"/>
+            <line class="road" x1="90" y1="140" x2="90" y2="230"/>
+            <line class="road" x1="310" y1="140" x2="200" y2="230"/>
+            <line class="road" x1="310" y1="140" x2="310" y2="230"/>
+            <line class="road" x1="90" y1="230" x2="200" y2="230"/>
+            <line class="road" x1="200" y1="230" x2="310" y2="230"/>
+            <line class="road connector" x1="90" y1="12" x2="90" y2="50"/>
+            <line class="road connector" x1="200" y1="12" x2="200" y2="50"/>
+            <line class="road connector" x1="375" y1="50" x2="310" y2="50"/>
+            <line class="road connector" x1="375" y1="140" x2="310" y2="140"/>
+            <line class="road connector" x1="375" y1="140" x2="310" y2="230"/>
+            <line class="road connector" x1="90" y1="268" x2="90" y2="230"/>
+            <g class="junction"><circle cx="90" cy="50" r="9"/><text x="90" y="53.5">6</text></g>
+            <g class="junction"><circle cx="200" cy="50" r="9"/><text x="200" y="53.5">7</text></g>
+            <g class="junction"><circle cx="310" cy="50" r="9"/><text x="310" y="53.5">8</text></g>
+            <g class="junction"><circle cx="90" cy="140" r="9"/><text x="90" y="143.5">9</text></g>
+            <g class="junction"><circle cx="200" cy="140" r="9"/><text x="200" y="143.5">10</text></g>
+            <g class="junction"><circle cx="310" cy="140" r="9"/><text x="310" y="143.5">11</text></g>
+            <g class="junction"><circle cx="90" cy="230" r="9"/><text x="90" y="233.5">12</text></g>
+            <g class="junction"><circle cx="200" cy="230" r="9"/><text x="200" y="233.5">13</text></g>
+            <g class="junction"><circle cx="310" cy="230" r="9"/><text x="310" y="233.5">14</text></g>
+            <g class="node"><circle cx="90" cy="12" r="11"/><text x="90" y="16.5">1</text></g>
+            <g class="node"><circle cx="200" cy="12" r="11"/><text x="200" y="16.5">2</text></g>
+            <g class="node"><circle cx="375" cy="50" r="11"/><text x="375" y="54.5">3</text></g>
+            <g class="node"><circle cx="375" cy="140" r="11"/><text x="375" y="144.5">4</text></g>
+            <g class="node"><circle cx="90" cy="268" r="11"/><text x="90" y="272.5">5</text></g>
+          </svg>
+        <figcaption>The network: zones 1&ndash;5 (green) and intersections 6&ndash;14.</figcaption>
+      </figure>
     </article>
   </section>
 
@@ -171,21 +150,6 @@
   const header = document.querySelector('.site-header');
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-</script>
-<script>
-  // Interactive demos: load the Streamlit app in a frame once its address is filled in.
-  document.querySelectorAll('.demo').forEach(box => {
-    const url = (box.dataset.appUrl || '').trim();
-    if (!url) return;
-    const frame = box.querySelector('.demo-frame');
-    frame.innerHTML = '';
-    const f = document.createElement('iframe');
-    f.src = url + (url.includes('?') ? '&' : '?') + 'embed=true';
-    f.title = 'Interactive demo'; f.loading = 'lazy';
-    frame.appendChild(f);
-    const open = box.querySelector('.demo-open'); open.href = url; open.hidden = false;
-    box.querySelector('.demo-note').hidden = false;
-  });
 </script>
 <!-- Visit counter: GoatCounter (no cookies, no personal data). Your stats: https://sanjay-0105.goatcounter.com -->
 <script data-goatcounter="https://sanjay-0105.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

@@ -431,30 +431,21 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
 .braess-svg .node circle { fill: #5e8c31; }
 .braess-svg .node text { font: 600 13px var(--sans); fill: #fff; text-anchor: middle; }
 .braess-svg .od { font: 500 11px var(--sans); fill: var(--muted); text-anchor: middle; }
-.braess-compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: stretch; margin: 1.25rem 0; }
-.braess-case { border: 1px solid var(--border); border-left: 4px solid #5e8c31; border-radius: 10px; padding: .9rem 1.1rem; background: var(--bg); }
-.braess-case p { margin: 0; font-size: .9rem; }
-.braess-worse { border-left-color: #c24a6a; }
-.braess-label { font: 600 .72rem var(--sans) !important; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 .3rem !important; }
-.braess-time { font: 600 2.2rem/1.1 var(--serif) !important; color: #5e8c31; margin: 0 0 .3rem !important; }
-.braess-worse .braess-time { color: #c24a6a; }
-.braess-time span { font-size: 1rem; color: var(--muted); }
-.braess-arrow { align-self: center; font-size: 1.5rem; color: var(--muted); }
-.demo { margin: 1.25rem 0 1rem; }
-.demo-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .5rem; }
-.demo-head .btn { font-size: .85rem; }
-.demo-frame { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); }
-.demo-frame iframe { display: block; width: 100%; height: 820px; border: 0; }
-.demo-tall .demo-frame iframe { height: 1400px; }
-.stat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-.stat-list li { background: var(--accent-soft); border-radius: 10px; padding: .6rem .9rem; font-size: .92rem; }
-.stat-list strong { color: var(--accent); font-size: 1.2rem; margin-right: .3rem; }
-.demo-soon { margin: 0; padding: 2.5rem 1rem; text-align: center; color: var(--muted); }
-.demo-note { font-size: .82rem; color: var(--muted); margin: .4rem 0 0; }
-@media (max-width: 820px) {
-  .experiment-intro { grid-template-columns: 1fr; }
-  .braess-compare { grid-template-columns: 1fr; }
-  .braess-arrow { transform: rotate(90deg); justify-self: center; }
-  .demo-frame iframe { height: 700px; }
-  .demo-tall .demo-frame iframe { height: 1100px; }
-}
+
+/* Experiment cards: short text and launch button on the left, small network sketch on the right */
+.exp-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 1.5rem; align-items: center; }
+.exp-text h3 { margin: 0 0 .6rem; font-size: 1.25rem; }
+.exp-text p { margin: 0 0 .8rem; }
+.exp-launch { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 1rem 0 !important; }
+.exp-launch span { font-size: .8rem; color: var(--muted); }
+.exp-card .tags { margin: 0; }
+.exp-fig { margin: 0; text-align: center; }
+.exp-fig figcaption { font-size: .8rem; color: var(--muted); margin-top: .3rem; }
+.exp-fig svg { width: 100%; max-width: 300px; height: auto; }
+.net14-svg .road { stroke: var(--muted); stroke-width: 2.5; }
+.net14-svg .connector { stroke: #5e8c31; stroke-width: 1.8; stroke-dasharray: 4 4; }
+.net14-svg .junction circle { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+.net14-svg .junction text { font: 600 9.5px var(--sans); fill: var(--text); text-anchor: middle; }
+.net14-svg .node circle { fill: #5e8c31; }
+.net14-svg .node text { font: 600 11px var(--sans); fill: #fff; text-anchor: middle; }
+@media (max-width: 760px) { .exp-card { grid-template-columns: 1fr; } .exp-fig { order: -1; } }
