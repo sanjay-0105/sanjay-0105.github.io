@@ -41,22 +41,39 @@
   <!-- ================= TRANSPORTATION EXPERIMENTS ================= -->
   <section id="experiments">
     <h2>Transportation Experiments</h2>
-    <p class="section-intro">Small interactive models of classic ideas in transportation. Each one opens in a new tab, where you can run it yourself.</p>
+    <p class="section-intro">Small interactive models of classic ideas in transportation. Choose an experiment to see
+      what it is about, then launch it in a new tab and run it yourself.</p>
 
-    <!-- TO ADD AN EXPERIMENT: copy one <article class="experiment exp-card"> ... </article> block,
-         change the text, the diagram and the "Launch experiment" link. -->
-    <article class="experiment exp-card" id="braess">
-      <div class="exp-text">
-        <h3>Braess's Paradox</h3>
-          <p>Can building a new road make traffic worse? Six drivers travel from node 1 to node 4, each choosing the quickest route for themselves. Let them settle, then open a new connector road and see what happens to everyone's travel time.</p>
-        <p class="exp-launch">
-          <a class="btn" href="https://braess-paradox-tbj4neyxd7mkwxkvzxtqtw.streamlit.app/" target="_blank" rel="noopener">Launch experiment &#8599;</a>
-          <span>Opens in a new tab. If it has been idle, it takes a few seconds to wake up.</span>
-        </p>
-        <ul class="tags"><li>Braess's Paradox</li><li>User Equilibrium</li><li>Network Design</li></ul>
-      </div>
+    <!-- TO ADD AN EXPERIMENT: add a tile in "exp-chooser" (href="#its-id") and a matching
+         <article class="experiment exp-detail" id="its-id"> ... </article> block below. -->
+    <nav class="exp-chooser" id="experiments-list" aria-label="Experiments">
+      <a class="exp-tile" href="#braess">
+        <span class="exp-tile-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24L24 10L40 24L24 38Z"/><path d="M24 10V38" class="hl"/><circle cx="8" cy="24" r="3.5"/><circle cx="24" cy="10" r="3.5"/><circle cx="24" cy="38" r="3.5"/><circle cx="40" cy="24" r="3.5"/></svg></span>
+        <span class="exp-tile-text"><span class="exp-tile-num">Experiment 1</span>
+          <strong>Braess's Paradox</strong><span>Can a new road make traffic worse?</span></span>
+        <span class="exp-tile-go" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="exp-tile" href="#traffic-assignment">
+        <span class="exp-tile-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 10H38V38H10ZM24 10V38M10 24H38M10 10L24 24M38 24L24 38"/><circle cx="10" cy="10" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="38" cy="10" r="3"/><circle cx="10" cy="24" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="38" cy="24" r="3"/><circle cx="10" cy="38" r="3"/><circle cx="24" cy="38" r="3"/><circle cx="38" cy="38" r="3"/></svg></span>
+        <span class="exp-tile-text"><span class="exp-tile-num">Experiment 2</span>
+          <strong>Traffic Assignment</strong><span>How do trips spread over a road network?</span></span>
+        <span class="exp-tile-go" aria-hidden="true">&rarr;</span>
+      </a>
+    </nav>
+    <p class="exp-pick" id="expPick">Select an experiment above.</p>
+
+    <article class="experiment exp-detail" id="braess">
+      <p class="exp-back"><a href="#experiments-list">&larr; All experiments</a></p>
+      <p class="exp-tile-num">Experiment 1</p>
+      <h3>Braess's Paradox</h3>
+      <p class="exp-hook">Can a new road make traffic worse?</p>
+      <p>Six drivers travel from node 1 to node 4, each choosing the quickest route for themselves. Let them settle, then open a new connector road and see what happens to everyone's travel time.</p>
+      <p class="exp-launch">
+        <a class="btn" href="https://braess-paradox-tbj4neyxd7mkwxkvzxtqtw.streamlit.app/" target="_blank" rel="noopener">Launch experiment &#8599;</a>
+        <span>Opens in a new tab. If it has been idle, it takes a few seconds to wake up.</span>
+      </p>
       <figure class="exp-fig">
-          <svg class="braess-svg" viewBox="0 0 420 250" role="img" aria-labelledby="braessTitle">
+        <svg class="braess-svg" viewBox="0 0 420 250" role="img" aria-labelledby="braessTitle">
             <title id="braessTitle">Network with four nodes: roads 1 to 2 and 3 to 4 cost 10x, roads 2 to 4 and 1 to 3 cost 50 plus x, and a connector between 2 and 3 costs 10 plus x.</title>
             <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
             <line class="road" x1="58" y1="125" x2="196" y2="42" marker-end="url(#arr)"/>
@@ -77,56 +94,133 @@
           </svg>
         <figcaption>The network. The dashed link is the new road.</figcaption>
       </figure>
+      <ul class="tags"><li>Braess's Paradox</li><li>User Equilibrium</li><li>Network Design</li></ul>
     </article>
 
-    <article class="experiment exp-card" id="traffic-assignment">
-      <div class="exp-text">
-        <h3>Traffic Assignment on a 14-Node Network</h3>
-          <p>How do trips spread over a road network? Load an origin&ndash;destination matrix onto a test network with five zones, compare all-or-nothing, multipath and capacity-restrained incremental assignment, and see which roads end up over capacity.</p>
-        <p class="exp-launch">
-          <a class="btn" href="https://traffic-assignment-network-qcqqsgph2ncwaw7xdipzud.streamlit.app/" target="_blank" rel="noopener">Launch experiment &#8599;</a>
-          <span>Opens in a new tab. If it has been idle, it takes a few seconds to wake up.</span>
-        </p>
-        <ul class="tags"><li>Traffic Assignment</li><li>Shortest Paths</li><li>Capacity Restraint</li></ul>
-      </div>
+    <article class="experiment exp-detail" id="traffic-assignment">
+      <p class="exp-back"><a href="#experiments-list">&larr; All experiments</a></p>
+      <p class="exp-tile-num">Experiment 2</p>
+      <h3>Traffic Assignment</h3>
+      <p class="exp-hook">How do trips spread over a road network?</p>
+      <p>Load an origin&ndash;destination matrix onto a test network with five zones, compare all-or-nothing, multipath and capacity-restrained incremental assignment, and see which roads end up over capacity.</p>
+      <p class="exp-launch">
+        <a class="btn" href="https://traffic-assignment-network-qcqqsgph2ncwaw7xdipzud.streamlit.app/" target="_blank" rel="noopener">Launch experiment &#8599;</a>
+        <span>Opens in a new tab. If it has been idle, it takes a few seconds to wake up.</span>
+      </p>
       <figure class="exp-fig">
-          <svg class="exp-svg net14-svg" viewBox="60 -4 340 290" role="img" aria-label="Sketch of the test network: nine intersections in a three-by-three grid with two diagonal links, and five zones connected around the edge.">
-            <line class="road" x1="90" y1="50" x2="200" y2="50"/>
-            <line class="road" x1="200" y1="50" x2="310" y2="50"/>
-            <line class="road" x1="90" y1="50" x2="90" y2="140"/>
-            <line class="road" x1="90" y1="50" x2="200" y2="140"/>
-            <line class="road" x1="200" y1="50" x2="200" y2="140"/>
-            <line class="road" x1="310" y1="50" x2="310" y2="140"/>
-            <line class="road" x1="90" y1="140" x2="200" y2="140"/>
-            <line class="road" x1="200" y1="140" x2="310" y2="140"/>
-            <line class="road" x1="90" y1="140" x2="90" y2="230"/>
-            <line class="road" x1="310" y1="140" x2="200" y2="230"/>
-            <line class="road" x1="310" y1="140" x2="310" y2="230"/>
-            <line class="road" x1="90" y1="230" x2="200" y2="230"/>
-            <line class="road" x1="200" y1="230" x2="310" y2="230"/>
-            <line class="road connector" x1="90" y1="12" x2="90" y2="50"/>
-            <line class="road connector" x1="200" y1="12" x2="200" y2="50"/>
-            <line class="road connector" x1="375" y1="50" x2="310" y2="50"/>
-            <line class="road connector" x1="375" y1="140" x2="310" y2="140"/>
-            <line class="road connector" x1="375" y1="140" x2="310" y2="230"/>
-            <line class="road connector" x1="90" y1="268" x2="90" y2="230"/>
-            <g class="junction"><circle cx="90" cy="50" r="9"/><text x="90" y="53.5">6</text></g>
-            <g class="junction"><circle cx="200" cy="50" r="9"/><text x="200" y="53.5">7</text></g>
-            <g class="junction"><circle cx="310" cy="50" r="9"/><text x="310" y="53.5">8</text></g>
-            <g class="junction"><circle cx="90" cy="140" r="9"/><text x="90" y="143.5">9</text></g>
-            <g class="junction"><circle cx="200" cy="140" r="9"/><text x="200" y="143.5">10</text></g>
-            <g class="junction"><circle cx="310" cy="140" r="9"/><text x="310" y="143.5">11</text></g>
-            <g class="junction"><circle cx="90" cy="230" r="9"/><text x="90" y="233.5">12</text></g>
-            <g class="junction"><circle cx="200" cy="230" r="9"/><text x="200" y="233.5">13</text></g>
-            <g class="junction"><circle cx="310" cy="230" r="9"/><text x="310" y="233.5">14</text></g>
-            <g class="node"><circle cx="90" cy="12" r="11"/><text x="90" y="16.5">1</text></g>
-            <g class="node"><circle cx="200" cy="12" r="11"/><text x="200" y="16.5">2</text></g>
-            <g class="node"><circle cx="375" cy="50" r="11"/><text x="375" y="54.5">3</text></g>
-            <g class="node"><circle cx="375" cy="140" r="11"/><text x="375" y="144.5">4</text></g>
-            <g class="node"><circle cx="90" cy="268" r="11"/><text x="90" y="272.5">5</text></g>
+        <svg class="net14-svg" viewBox="60 10 590 660" role="img" aria-label="The test network: five zones and nine intersections. Each link has a travel time in minutes for each direction and a capacity.">
+            <defs><marker id="ta-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+            <line class="link connector" x1="115.0" y1="62.0" x2="115.0" y2="136.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="126.0" y="77.0">5</text>
+            <line class="link connector" x1="105.0" y1="138.0" x2="105.0" y2="64.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="94.0" y="121.0">5</text>
+            <g class="cap"><rect x="93.6" y="87.0" width="32.8" height="16" rx="8"/><text x="110.0" y="99.0">2100</text></g>
+            <line class="link connector" x1="305.0" y1="62.0" x2="305.0" y2="136.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="316.0" y="77.0">3</text>
+            <line class="link connector" x1="295.0" y1="138.0" x2="295.0" y2="64.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="284.0" y="121.0">2</text>
+            <g class="cap"><rect x="286.7" y="87.0" width="26.6" height="16" rx="8"/><text x="300.0" y="99.0">800</text></g>
+            <line class="link connector" x1="502.0" y1="145.0" x2="586.0" y2="145.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="526.0" y="138.0">4</text>
+            <line class="link connector" x1="588.0" y1="155.0" x2="504.0" y2="155.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="574.0" y="170.0">4</text>
+            <g class="cap"><rect x="536.7" y="142.0" width="26.6" height="16" rx="8"/><text x="550.0" y="154.0">500</text></g>
+            <line class="link connector" x1="502.0" y1="335.0" x2="586.0" y2="335.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="526.0" y="328.0">4</text>
+            <line class="link connector" x1="588.0" y1="345.0" x2="504.0" y2="345.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="574.0" y="360.0">4</text>
+            <g class="cap"><rect x="536.7" y="332.0" width="26.6" height="16" rx="8"/><text x="550.0" y="344.0">600</text></g>
+            <line class="link connector" x1="492.2" y1="517.2" x2="593.0" y2="357.6" marker-end="url(#ta-arr)"/>
+            <text class="time" x="512.5" y="468.5">3</text>
+            <line class="link connector" x1="602.5" y1="361.3" x2="501.7" y2="520.8" marker-end="url(#ta-arr)"/>
+            <text class="time" x="587.5" y="409.5">5</text>
+            <g class="cap"><rect x="536.7" y="427.0" width="26.6" height="16" rx="8"/><text x="550.0" y="439.0">400</text></g>
+            <line class="link connector" x1="115.0" y1="542.0" x2="115.0" y2="616.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="126.0" y="567.0">2</text>
+            <line class="link connector" x1="105.0" y1="618.0" x2="105.0" y2="544.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="94.0" y="611.0">2</text>
+            <g class="cap"><rect x="96.7" y="577.0" width="26.6" height="16" rx="8"/><text x="110.0" y="589.0">200</text></g>
+            <line class="link" x1="122.0" y1="145.0" x2="286.0" y2="145.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="167.0" y="138.0">8</text>
+            <line class="link" x1="288.0" y1="155.0" x2="124.0" y2="155.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="243.0" y="170.0">7</text>
+            <g class="cap"><rect x="191.7" y="142.0" width="26.6" height="16" rx="8"/><text x="205.0" y="154.0">600</text></g>
+            <line class="link" x1="312.0" y1="145.0" x2="476.0" y2="145.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="357.0" y="138.0">4</text>
+            <line class="link" x1="478.0" y1="155.0" x2="314.0" y2="155.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="433.0" y="170.0">6</text>
+            <g class="cap"><rect x="381.7" y="142.0" width="26.6" height="16" rx="8"/><text x="395.0" y="154.0">400</text></g>
+            <line class="link" x1="115.0" y1="162.0" x2="115.0" y2="326.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="126.0" y="211.0">5</text>
+            <line class="link" x1="105.0" y1="328.0" x2="105.0" y2="164.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="94.0" y="287.0">6</text>
+            <g class="cap"><rect x="96.7" y="237.0" width="26.6" height="16" rx="8"/><text x="110.0" y="249.0">400</text></g>
+            <line class="link" x1="122.0" y1="154.9" x2="293.6" y2="326.6" marker-end="url(#ta-arr)"/>
+            <text class="time" x="178.3" y="199.7">4</text>
+            <line class="link" x1="288.0" y1="335.1" x2="116.4" y2="163.4" marker-end="url(#ta-arr)"/>
+            <text class="time" x="231.7" y="298.3">4</text>
+            <g class="cap"><rect x="191.7" y="237.0" width="26.6" height="16" rx="8"/><text x="205.0" y="249.0">500</text></g>
+            <line class="link" x1="305.0" y1="162.0" x2="305.0" y2="326.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="316.0" y="211.0">7</text>
+            <line class="link" x1="295.0" y1="328.0" x2="295.0" y2="164.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="284.0" y="287.0">5</text>
+            <g class="cap"><rect x="286.7" y="237.0" width="26.6" height="16" rx="8"/><text x="300.0" y="249.0">300</text></g>
+            <line class="link" x1="490.0" y1="328.0" x2="490.0" y2="164.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="477.0" y="287.0">5</text>
+            <g class="cap"><rect x="476.7" y="237.0" width="26.6" height="16" rx="8"/><text x="490.0" y="249.0">200</text></g>
+            <line class="link" x1="122.0" y1="335.0" x2="286.0" y2="335.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="167.0" y="328.0">3</text>
+            <line class="link" x1="288.0" y1="345.0" x2="124.0" y2="345.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="243.0" y="360.0">3</text>
+            <g class="cap"><rect x="191.7" y="332.0" width="26.6" height="16" rx="8"/><text x="205.0" y="344.0">500</text></g>
+            <line class="link" x1="312.0" y1="335.0" x2="476.0" y2="335.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="357.0" y="328.0">5</text>
+            <line class="link" x1="478.0" y1="345.0" x2="314.0" y2="345.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="433.0" y="360.0">5</text>
+            <g class="cap"><rect x="381.7" y="332.0" width="26.6" height="16" rx="8"/><text x="395.0" y="344.0">900</text></g>
+            <line class="link" x1="115.0" y1="352.0" x2="115.0" y2="516.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="126.0" y="401.0">7</text>
+            <line class="link" x1="105.0" y1="518.0" x2="105.0" y2="354.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="94.0" y="477.0">7</text>
+            <g class="cap"><rect x="96.7" y="427.0" width="26.6" height="16" rx="8"/><text x="110.0" y="439.0">300</text></g>
+            <line class="link" x1="304.9" y1="518.0" x2="476.6" y2="346.4" marker-end="url(#ta-arr)"/>
+            <text class="time" x="345.7" y="465.7">8</text>
+            <line class="link" x1="485.1" y1="352.0" x2="313.4" y2="523.6" marker-end="url(#ta-arr)"/>
+            <text class="time" x="444.3" y="412.3">8</text>
+            <g class="cap"><rect x="381.7" y="427.0" width="26.6" height="16" rx="8"/><text x="395.0" y="439.0">600</text></g>
+            <line class="link" x1="495.0" y1="352.0" x2="495.0" y2="516.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="506.0" y="401.0">5</text>
+            <line class="link" x1="485.0" y1="518.0" x2="485.0" y2="354.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="474.0" y="477.0">5</text>
+            <g class="cap"><rect x="476.7" y="427.0" width="26.6" height="16" rx="8"/><text x="490.0" y="439.0">500</text></g>
+            <line class="link" x1="122.0" y1="525.0" x2="286.0" y2="525.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="167.0" y="518.0">6</text>
+            <line class="link" x1="288.0" y1="535.0" x2="124.0" y2="535.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="243.0" y="550.0">5</text>
+            <g class="cap"><rect x="191.7" y="522.0" width="26.6" height="16" rx="8"/><text x="205.0" y="534.0">100</text></g>
+            <line class="link" x1="312.0" y1="525.0" x2="476.0" y2="525.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="357.0" y="518.0">2</text>
+            <line class="link" x1="478.0" y1="535.0" x2="314.0" y2="535.0" marker-end="url(#ta-arr)"/>
+            <text class="time" x="433.0" y="550.0">4</text>
+            <g class="cap"><rect x="381.7" y="522.0" width="26.6" height="16" rx="8"/><text x="395.0" y="534.0">400</text></g>
+            <g class="junction"><circle cx="110" cy="150" r="7"/><text x="121" y="141">6</text></g>
+            <g class="junction"><circle cx="300" cy="150" r="7"/><text x="311" y="141">7</text></g>
+            <g class="junction"><circle cx="490" cy="150" r="7"/><text x="501" y="141">8</text></g>
+            <g class="junction"><circle cx="110" cy="340" r="7"/><text x="121" y="331">9</text></g>
+            <g class="junction"><circle cx="300" cy="340" r="7"/><text x="314" y="362">10</text></g>
+            <g class="junction"><circle cx="490" cy="340" r="7"/><text x="501" y="331">11</text></g>
+            <g class="junction"><circle cx="110" cy="530" r="7"/><text x="121" y="521">12</text></g>
+            <g class="junction"><circle cx="300" cy="530" r="7"/><text x="314" y="552">13</text></g>
+            <g class="junction"><circle cx="490" cy="530" r="7"/><text x="504" y="552">14</text></g>
+            <g class="zone"><circle cx="110" cy="40" r="17"/><text x="110" y="45">1</text></g>
+            <g class="zone"><circle cx="300" cy="40" r="17"/><text x="300" y="45">2</text></g>
+            <g class="zone"><circle cx="610" cy="150" r="17"/><text x="610" y="155">3</text></g>
+            <g class="zone"><circle cx="610" cy="340" r="17"/><text x="610" y="345">4</text></g>
+            <g class="zone"><circle cx="110" cy="640" r="17"/><text x="110" y="645">5</text></g>
           </svg>
-        <figcaption>The network: zones 1&ndash;5 (green) and intersections 6&ndash;14.</figcaption>
+        <figcaption>The network: zones 1&ndash;5 (circles), intersections 6&ndash;14, link travel times in minutes beside each arrow and capacities in the green labels.</figcaption>
       </figure>
+      <ul class="tags"><li>Traffic Assignment</li><li>Shortest Paths</li><li>Capacity Restraint</li></ul>
     </article>
   </section>
 
@@ -150,6 +244,24 @@
   const header = document.querySelector('.site-header');
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+<script>
+  // Experiments: show only the experiment chosen above (from the address, e.g. experiments.html#braess).
+  (function () {
+    const panels = [...document.querySelectorAll('.exp-detail')];
+    const tiles = [...document.querySelectorAll('.exp-tile')];
+    const pick = document.getElementById('expPick');
+    function show(scroll) {
+      const id = location.hash.slice(1);
+      const panel = panels.find(p => p.id === id);
+      panels.forEach(p => { p.hidden = p !== panel; });
+      tiles.forEach(t => t.classList.toggle('active', !!panel && t.getAttribute('href') === '#' + id));
+      pick.hidden = !!panel;
+      if (panel && scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.addEventListener('hashchange', () => show(true));
+    show(false);
+  })();
 </script>
 <!-- Visit counter: GoatCounter (no cookies, no personal data). Your stats: https://sanjay-0105.goatcounter.com -->
 <script data-goatcounter="https://sanjay-0105.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

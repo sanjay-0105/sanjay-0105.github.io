@@ -432,20 +432,42 @@ button.btn { font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer;
 .braess-svg .node text { font: 600 13px var(--sans); fill: #fff; text-anchor: middle; }
 .braess-svg .od { font: 500 11px var(--sans); fill: var(--muted); text-anchor: middle; }
 
-/* Experiment cards: short text and launch button on the left, small network sketch on the right */
-.exp-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 1.5rem; align-items: center; }
-.exp-text h3 { margin: 0 0 .6rem; font-size: 1.25rem; }
-.exp-text p { margin: 0 0 .8rem; }
-.exp-launch { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 1rem 0 !important; }
+/* Experiments: chooser tiles, then one detail panel at a time */
+.exp-chooser { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.exp-tile { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; color: var(--text); text-decoration: none;
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #5e8c31; border-radius: 12px;
+  transition: transform .15s, box-shadow .15s, border-color .15s; }
+.exp-tile:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+.exp-tile.active { border-color: #5e8c31; background: color-mix(in srgb, #5e8c31 9%, var(--surface)); }
+.exp-tile-icon svg { width: 48px; height: 48px; display: block; fill: none; stroke: #5e8c31; stroke-width: 2.2; }
+.exp-tile-icon circle { fill: #5e8c31; stroke: none; }
+.exp-tile-icon .hl { stroke: #d9822b; stroke-dasharray: 3 3; }
+.exp-tile-text { display: flex; flex-direction: column; gap: .1rem; flex: 1; }
+.exp-tile-text strong { font: 600 1.1rem var(--serif); }
+.exp-tile-text > span:last-child { font-size: .88rem; color: var(--muted); }
+.exp-tile-num { font: 600 .7rem var(--sans); text-transform: uppercase; letter-spacing: .08em; color: #5e8c31; margin: 0; }
+.exp-tile-go { font-size: 1.3rem; color: #5e8c31; }
+.exp-pick { color: var(--muted); font-size: .9rem; text-align: center; margin: 1.5rem 0; }
+.exp-detail { scroll-margin-top: 90px; }
+.exp-detail[hidden] { display: none; }
+.exp-back { margin: 0 0 .8rem; font-size: .88rem; }
+.exp-detail h3 { margin: .15rem 0 .2rem; font-size: 1.35rem; }
+.exp-hook { font: italic 1.05rem var(--serif); color: var(--muted); margin: 0 0 .8rem; }
+.exp-detail p { max-width: 70ch; }
+.exp-launch { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 1rem 0 1.25rem !important; }
 .exp-launch span { font-size: .8rem; color: var(--muted); }
-.exp-card .tags { margin: 0; }
-.exp-fig { margin: 0; text-align: center; }
-.exp-fig figcaption { font-size: .8rem; color: var(--muted); margin-top: .3rem; }
-.exp-fig svg { width: 100%; max-width: 300px; height: auto; }
-.net14-svg .road { stroke: var(--muted); stroke-width: 2.5; }
-.net14-svg .connector { stroke: #5e8c31; stroke-width: 1.8; stroke-dasharray: 4 4; }
-.net14-svg .junction circle { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
-.net14-svg .junction text { font: 600 9.5px var(--sans); fill: var(--text); text-anchor: middle; }
-.net14-svg .node circle { fill: #5e8c31; }
-.net14-svg .node text { font: 600 11px var(--sans); fill: #fff; text-anchor: middle; }
-@media (max-width: 760px) { .exp-card { grid-template-columns: 1fr; } .exp-fig { order: -1; } }
+.exp-fig { margin: 0 0 1.25rem; padding: 1rem; text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
+.exp-fig figcaption { font-size: .82rem; color: var(--muted); margin-top: .5rem; }
+.exp-fig .braess-svg { max-width: 420px; }
+.exp-fig .net14-svg { width: 100%; max-width: 560px; height: auto; }
+.exp-detail .tags { margin: 0; }
+.net14-svg .link { stroke: var(--muted); stroke-width: 1.6; }
+.net14-svg .connector { stroke-dasharray: 5 4; }
+.net14-svg marker path { fill: var(--muted); }
+.net14-svg .time { font: 600 11px var(--sans); fill: var(--text); text-anchor: middle; }
+.net14-svg .cap rect { fill: var(--surface); stroke: #5e8c31; stroke-width: 1; }
+.net14-svg .cap text { font: 600 9.5px var(--sans); fill: #5e8c31; text-anchor: middle; }
+.net14-svg .junction circle { fill: var(--text); }
+.net14-svg .junction text { font: 600 12px var(--sans); fill: var(--muted); text-anchor: middle; }
+.net14-svg .zone circle { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.net14-svg .zone text { font: 600 14px var(--sans); fill: var(--text); text-anchor: middle; }
