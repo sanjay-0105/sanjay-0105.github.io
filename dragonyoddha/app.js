@@ -29,13 +29,14 @@ const ICONS = {
   tracker: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
   analytics: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
   time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  ese: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',
   review: '<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 /* ---------- state ---------- */
-const COLS = ['goals', 'milestones', 'constraints', 'activities', 'routines', 'tasks', 'logs', 'reviews', 'sessions'];
+const COLS = ['goals', 'milestones', 'constraints', 'activities', 'routines', 'tasks', 'logs', 'reviews', 'sessions', 'subjects', 'chapters'];
 const LS = { state: 'dy.state', cfg: 'dy.cfg', mode: 'dy.mode' };
 const DATA_PATH = 'dragonyoddha-data.json';
 const blank = () => Object.fromEntries([['v', 1], ...COLS.map(c => [c, {}])]);
@@ -205,6 +206,7 @@ const SECTIONS = {
   organizer: ['Daily Organizer', 'Routines and priorities'],
   tracker: ['Activity Tracker', 'Daily actual performance'],
   time: ['Time Log', 'Sleep, study and sport sessions'],
+  ese: ['ESE Corner', 'Civil engineering revision & PYQs'],
   analytics: ['Analytics', 'Progress and trends'],
   review: ['Weekly & Monthly Review', 'Evaluate, learn and adjust your strategy.']
 };
@@ -219,7 +221,7 @@ function shell(inner, title) {
 
 function render() {
   if (!mode) return renderLock();
-  const fn = { home: vHome, goals: vGoals, strategy: vStrategy, constraints: vConstraints, organizer: vOrganizer, tracker: vTracker, time: vTime, analytics: vAnalytics, review: vReview }[view] || vHome;
+  const fn = { home: vHome, goals: vGoals, strategy: vStrategy, constraints: vConstraints, organizer: vOrganizer, tracker: vTracker, time: vTime, ese: vEse, analytics: vAnalytics, review: vReview }[view] || vHome;
   const y = window.scrollY;
   root.innerHTML = shell(fn(), view === 'home' ? '' : (SECTIONS[view] || [''])[0]);
   paintPill($('#syncpill'));
@@ -235,7 +237,7 @@ function vHome() {
       <span class="tag ${TYPE_COLOR[ds.log.type]}">${ds.log.type} day</span>
       <span class="mute">${A.length ? `${done}/${A.length} minimums met` : 'No activities yet'}</span></div>
       <div class="mute">🔥 ${st}-day streak</div></div>
-    <div class="grid">${['goals', 'strategy', 'constraints', 'organizer', 'tracker', 'time', 'analytics'].map(tile).join('')}
+    <div class="grid">${['goals', 'strategy', 'constraints', 'organizer', 'tracker', 'time', 'ese', 'analytics'].map(tile).join('')}
       <button class="tile wide" data-a="go" data-v="review">${ico('review')}<b>${SECTIONS.review[0]}</b><span>${SECTIONS.review[1]}</span></button></div>`;
 }
 
@@ -400,6 +402,50 @@ function vTime() {
       <div class="mute" style="margin-top:8px">Longest sleep of the day counts as night sleep for bedtime/wake stats; shorter ones are naps (still included in total sleep).</div></div>`;
 }
 
+/* ESE Corner: subjects → chapters, each chapter has 3 revision dates and any number of PYQ practice dates */
+const ESE_SEED = [
+  ['Paper I', 'Building Materials'], ['Paper I', 'Strength of Materials'], ['Paper I', 'Structural Analysis'],
+  ['Paper I', 'Design of Steel Structures'], ['Paper I', 'Design of Concrete Structures (RCC & PSC)'],
+  ['Paper I', 'Construction Practice, Planning & Management'], ['Paper I', 'Engineering Mechanics'],
+  ['Paper II', 'Fluid Mechanics & Open Channel Flow'], ['Paper II', 'Hydraulic Machines & Hydropower'], ['Paper II', 'Hydrology'],
+  ['Paper II', 'Water Resources & Irrigation Engineering'], ['Paper II', 'Environmental Engineering'],
+  ['Paper II', 'Soil Mechanics'], ['Paper II', 'Foundation Engineering'], ['Paper II', 'Surveying'], ['Paper II', 'Engineering Geology'],
+  ['Paper II', 'Highway Engineering'], ['Paper II', 'Railways, Airports & Harbours']];
+const eSubjects = () => list('subjects').sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a._u - b._u);
+const eChapters = sid => list('chapters').filter(c => c.sid === sid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a._u - b._u);
+const shortDate = s => pdate(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' });
+vstate.eopen = new Set();
+
+function vEse() {
+  const tab = vstate.etab || 'rev', subs = eSubjects(), all = list('chapters'), T = all.length;
+  const seg = `<div class="seg" style="margin-bottom:12px">${[['rev', 'Revision'], ['pyq', 'PYQ practice']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="ese-tab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if (!subs.length) return `${seg}<div class="empty">No subjects yet.<br><br><button class="btn" data-a="ese-seed">Load ESE civil engineering subjects</button>
+    <button class="btn ghost" data-a="sub-new">+ Add my own</button></div>`;
+  const stats = tab === 'rev'
+    ? [1, 2, 3].map(i => `<div class="stat"><small>Revision ${i} done</small><b class="${i === 1 ? 'g' : ''}">${all.filter(c => c['r' + i]).length}/${T}</b></div>`).join('') + `<div class="stat"><small>Chapters</small><b>${T}</b></div>`
+    : `<div class="stat"><small>Chapters practised</small><b class="g">${all.filter(c => (c.pyq || []).length).length}/${T}</b></div>
+       <div class="stat"><small>Practice sessions</small><b>${all.reduce((s, c) => s + (c.pyq || []).length, 0)}</b></div>
+       <div class="stat"><small>Last practice</small><b style="font-size:1.2rem">${all.flatMap(c => c.pyq || []).sort().pop() ? shortDate(all.flatMap(c => c.pyq || []).sort().pop()) : '–'}</b></div><div class="stat"><small>Chapters</small><b>${T}</b></div>`;
+  const block = s => {
+    const chs = eChapters(s.id);
+    const sum = tab === 'rev' ? [1, 2, 3].map(i => `R${i} ${chs.filter(c => c['r' + i]).length}/${chs.length}`).join(' · ')
+      : `${chs.filter(c => (c.pyq || []).length).length}/${chs.length} practised`;
+    const rows = chs.map(c => `<div class="chrow"><div class="row sp"><b class="grow">${esc(c.name)}</b>
+        <button class="btn ghost sm" data-a="ch-edit" data-id="${c.id}">Rename</button><button class="btn danger sm" data-a="del" data-c="chapters" data-id="${c.id}">Delete</button></div>
+      ${tab === 'rev'
+        ? `<div class="dates">${[1, 2, 3].map(i => `<label>Revision ${i}<input type="date" value="${esc(c['r' + i] || '')}" data-c="ch-date" data-f="r${i}" data-id="${c.id}"></label>`).join('')}</div>`
+        : `<div class="row" style="margin-top:6px">${(c.pyq || []).map((d, i) => `<span class="tag blue">${shortDate(d)} <button class="x" style="padding:0 2px" data-a="pyq-del" data-id="${c.id}" data-i="${i}" title="Remove">✕</button></span>`).join('') || '<span class="mute">Not practised yet</span>'}
+            <label class="mute" style="margin-left:auto">Add practice date <input type="date" class="inline" value="" data-c="pyq-add" data-id="${c.id}"></label></div>`}</div>`).join('');
+    return `<details class="card esub" data-sid="${s.id}" ${vstate.eopen.has(s.id) ? 'open' : ''}><summary><span class="grow"><b>${esc(s.name)}</b>
+        ${s.group ? `<span class="tag">${esc(s.group)}</span>` : ''}</span><span class="mute">${sum}</span></summary>
+      ${rows || '<div class="mute" style="padding:8px 0">No chapters yet.</div>'}
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-a="chs-new" data-sid="${s.id}">+ Add chapters</button>
+        <button class="btn ghost sm" data-a="sub-edit" data-id="${s.id}">Edit subject</button><button class="btn danger sm" data-a="sub-del" data-id="${s.id}">Delete subject</button></div></details>`;
+  };
+  return `${seg}<div class="stats">${stats}</div>${subs.map(block).join('')}
+    <button class="btn ghost" data-a="sub-new">+ Add subject</button>`;
+}
+
 /* Analytics */
 function vAnalytics() {
   const n = vstate.range, to = today(), from = addDays(to, -(n - 1));
@@ -498,6 +544,12 @@ const sessForm = (title, init, id) => openForm(title, F.sess, init, o => {
   + (id ? `<button type="button" class="btn danger sm" data-a="sess-del" data-id="${id}" style="margin-bottom:10px">Delete this entry</button>` : ''));
 const sessInit = (kind, d) => ({ kind, date: d, st: kind === 'sleep' ? '23:00' : '', et: kind === 'sleep' ? '07:00' : '' });
 
+F.sub = [{ k: 'name', l: 'Subject', req: 1, ph: 'Strength of Materials' }, { k: 'group', l: 'Paper', t: 'select', o: [['Paper I', 'Paper I'], ['Paper II', 'Paper II'], ['', 'Other']] }];
+document.addEventListener('toggle', ev => {      // remember which subjects are expanded across re-renders
+  const d = ev.target, id = d.dataset && d.dataset.sid; if (!id) return;
+  d.open ? vstate.eopen.add(id) : vstate.eopen.delete(id);
+}, true);
+
 const SEED = [['PhD / Research', 'hrs', 1, 4, 6], ['Skill development', 'min', 15, 45, 90], ['Reading', 'pages', 5, 15, 30],
   ['Exercise', 'min', 10, 30, 45], ['Personal projects', 'min', 15, 60, 120], ['Meditation', 'min', 5, 10, 20]];
 
@@ -516,6 +568,19 @@ const A = {
   'act-new': () => openForm('New activity', F.act, {}, o => put('activities', { ...o, order: acts().length })),
   'act-edit': e => openForm('Edit activity', F.act, S.activities[e.id], o => put('activities', { id: e.id, ...o })),
   trange: e => { vstate.trange = +e.v; render(); },
+  'ese-tab': e => { vstate.etab = e.v; render(); },
+  'ese-seed': () => { ESE_SEED.forEach(([group, name], i) => put('subjects', { id: 'ese-' + i, name, group, order: i })); vstate.eopen = new Set(); render(); toast('Subjects loaded — add chapters inside each'); },
+  'sub-new': () => openForm('New subject', F.sub, { group: 'Paper I' }, o => put('subjects', { ...o, order: eSubjects().length })),
+  'sub-edit': e => openForm('Edit subject', F.sub, S.subjects[e.id], o => put('subjects', { id: e.id, ...o })),
+  'sub-del': e => { const n = eChapters(e.id).length;
+    if (confirm(`Delete this subject${n ? ' and its ' + n + ' chapters' : ''}?`)) { eChapters(e.id).forEach(c => del('chapters', c.id)); del('subjects', e.id); render(); } },
+  'chs-new': e => { const base = eChapters(e.sid).length; vstate.eopen.add(e.sid);
+    openForm('Add chapters', [{ k: 'names', l: 'Chapter names (one per line)', t: 'textarea', ph: 'Stress & strain\nTorsion\nColumns & struts' }], {}, o => {
+      const lines = o.names.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return 'Enter at least one chapter name';
+      lines.forEach((name, i) => put('chapters', { sid: e.sid, name, order: base + i, pyq: [] })); }); },
+  'ch-edit': e => openForm('Rename chapter', [{ k: 'name', l: 'Chapter', req: 1 }], S.chapters[e.id], o => put('chapters', { id: e.id, name: o.name })),
+  'pyq-del': e => { const c = S.chapters[e.id]; put('chapters', { id: e.id, pyq: (c.pyq || []).filter((_, i) => i !== +e.i) }); render(); },
   'sess-del': e => { if (confirm('Delete this session?')) { del('sessions', e.id); $('#modal').close(); render(); } },
   'sess-add': e => sessForm('Add ' + KINDS[e.k][1].toLowerCase(), sessInit(e.k, vstate.date)),
   'sess-edit': e => { const x = S.sessions[e.id];
@@ -552,6 +617,8 @@ document.addEventListener('change', ev => {
   else if (c === 'task-done') put('tasks', { id, done: t.checked ? 1 : 0 });
   else if (c === 'rt') { const l = getLog(d); saveLog({ ...l, rt: { ...l.rt, [id]: t.checked } }); }
   else if (c === 'val') { const l = getLog(d); saveLog({ ...l, vals: { ...l.vals, [id]: t.value } }); }
+  else if (c === 'ch-date') put('chapters', { id, [t.dataset.f]: t.value });
+  else if (c === 'pyq-add') { if (!t.value) return; put('chapters', { id, pyq: [...new Set([...(S.chapters[id].pyq || []), t.value])].sort() }); }
   else if (c === 'note') { saveLog({ ...getLog(d), note: t.value }); return; }
   render();
 });
