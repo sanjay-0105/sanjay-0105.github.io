@@ -373,7 +373,7 @@ function sessRow(x) {
   const span = x.start.slice(0, 10) === dayOf(x) ? '' : ` <span class="mute">(from ${x.start.slice(5, 10)})</span>`;
   return `<div class="chk"><div class="t"><span class="tag ${c}">${ic} ${nm}</span>${x.label ? ' ' + esc(x.label) : ''}<br>
     <b>${t(x.start)}</b> → <b>${x.end ? t(x.end) : '…'}</b>${span} <span class="mute">${x.end ? hm(durMin(x)) : 'no end time — tap ✎ to fix'}</span></div>
-    <button class="x" data-a="sess-edit" data-id="${x.id}" title="Edit">✎</button><button class="x" data-a="del" data-c="sessions" data-id="${x.id}" title="Delete">✕</button></div>`;
+    <div class="row" style="gap:6px;flex:none"><button class="btn ghost sm" data-a="sess-edit" data-id="${x.id}">Edit</button><button class="btn danger sm" data-a="del" data-c="sessions" data-id="${x.id}">Delete</button></div></div>`;
 }
 function vTime() {
   const d = vstate.date, n = vstate.trange || 7, t = today();
@@ -494,7 +494,8 @@ const sessForm = (title, init, id) => openForm(title, F.sess, init, o => {
   if (o.st === o.et) return 'Start and end time are the same';
   const rec = { kind: o.kind, label: o.label, end: o.date + 'T' + o.et, start: (o.st > o.et ? addDays(o.date, -1) : o.date) + 'T' + o.st };
   if (id) rec.id = id; put('sessions', rec);
-}, '<div class="mute" style="margin:-4px 0 10px">If “From” is later than “To”, it started the previous day (e.g. sleep 22:30 → 02:30).</div>');
+}, '<div class="mute" style="margin:-4px 0 10px">If “From” is later than “To”, it started the previous day (e.g. sleep 22:30 → 02:30).</div>'
+  + (id ? `<button type="button" class="btn danger sm" data-a="sess-del" data-id="${id}" style="margin-bottom:10px">Delete this entry</button>` : ''));
 const sessInit = (kind, d) => ({ kind, date: d, st: kind === 'sleep' ? '23:00' : '', et: kind === 'sleep' ? '07:00' : '' });
 
 const SEED = [['PhD / Research', 'hrs', 1, 4, 6], ['Skill development', 'min', 15, 45, 90], ['Reading', 'pages', 5, 15, 30],
@@ -515,6 +516,7 @@ const A = {
   'act-new': () => openForm('New activity', F.act, {}, o => put('activities', { ...o, order: acts().length })),
   'act-edit': e => openForm('Edit activity', F.act, S.activities[e.id], o => put('activities', { id: e.id, ...o })),
   trange: e => { vstate.trange = +e.v; render(); },
+  'sess-del': e => { if (confirm('Delete this session?')) { del('sessions', e.id); $('#modal').close(); render(); } },
   'sess-add': e => sessForm('Add ' + KINDS[e.k][1].toLowerCase(), sessInit(e.k, vstate.date)),
   'sess-edit': e => { const x = S.sessions[e.id];
     sessForm('Edit session', { kind: x.kind, label: x.label, date: dayOf(x), st: x.start.slice(11, 16), et: x.end ? x.end.slice(11, 16) : '' }, e.id); },
