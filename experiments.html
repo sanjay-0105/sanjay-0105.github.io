@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transportation Experiments | Sanjay Adhikary</title>
-  <meta name="description" content="Interactive transportation experiments by Sanjay Adhikary, starting with a demo of Braess's paradox.">
+  <meta name="description" content="Interactive transportation experiments by Sanjay Adhikary: Braess's paradox and traffic assignment methods.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,12 +112,49 @@
 
       <ul class="tags"><li>Braess's Paradox</li><li>User Equilibrium</li><li>Network Design</li><li>Traffic Assignment</li><li>Streamlit</li></ul>
     </article>
+
+    <article class="experiment" id="traffic-assignment">
+      <h3>Traffic Assignment: Loading Trips onto a 14-Node Network</h3>
+      <div class="experiment-intro">
+        <div>
+          <p>Traffic assignment answers a simple question: given how many trips go from each origin zone to each
+            destination zone, which routes do they take and how loaded does each road become? This demo uses a
+            hypothetical network with 5 zones and 9 intersections, a travel time and a capacity on every link, and a
+            5&nbsp;&times;&nbsp;5 origin&ndash;destination (OD) matrix that you can edit.</p>
+          <p>You can first look at the <strong>shortest path</strong> or the <strong>K shortest paths</strong> between any
+            OD pair, highlighted on the network with their travel times. Then load the whole matrix, or only the pairs
+            you pick, with three methods: <strong>all-or-nothing</strong> (every trip takes the shortest path),
+            <strong>multipath</strong> (trips split over the three shortest routes in inverse proportion to travel time),
+            and <strong>capacity-restrained incremental</strong> assignment (demand is loaded in 50%, 25% or smaller
+            steps, and link times are recomputed after each step with <i>t</i>&nbsp;=&nbsp;<i>t</i><sub>f</sub>[1&nbsp;+&nbsp;0.10(<i>v</i>/<i>c</i>)<sup>3</sup>]).</p>
+          <p>Link flows are drawn against capacity, so over-capacity links show up in red. In the incremental method
+            you can also see which OD pairs switch routes as the network fills up.</p>
+        </div>
+        <ul class="stat-list">
+          <li><strong>14</strong> nodes, 5 of them zones</li>
+          <li><strong>4</strong> ways to route: shortest path, K paths, multipath, incremental</li>
+          <li><strong>5&times;5</strong> editable OD matrix</li>
+        </ul>
+      </div>
+
+      <div class="demo demo-tall" data-app-url="https://traffic-assignment-network-qcqqsgph2ncwaw7xdipzud.streamlit.app/">
+        <div class="demo-head">
+          <p class="braess-label">Interactive demo</p>
+          <a class="btn btn-ghost demo-open" href="#" target="_blank" rel="noopener" hidden>Open in a new tab &#8599;</a>
+        </div>
+        <div class="demo-frame"><p class="demo-soon">Demo coming soon.</p></div>
+        <p class="demo-note" hidden>The demo runs on Streamlit Community Cloud. If it has been idle it may take a few
+          seconds to wake up. Use the sidebar (the arrow at the top left of the demo) to choose the method.</p>
+      </div>
+
+      <ul class="tags"><li>Traffic Assignment</li><li>Shortest Path</li><li>Multipath Assignment</li><li>Incremental Assignment</li><li>Capacity Restraint</li><li>Streamlit</li></ul>
+    </article>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <p>© <span id="year">2026</span> Sanjay Adhikary · Last updated November 2026</p>
+  <p>© <span id="year">2026</span> Sanjay Adhikary · Last updated December 2026</p>
 </footer>
 
 <script>
