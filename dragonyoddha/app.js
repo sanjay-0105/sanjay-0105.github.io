@@ -28,18 +28,20 @@ const ICONS = {
   organizer: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   tracker: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
   analytics: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+  time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   review: '<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 /* ---------- state ---------- */
-const COLS = ['goals', 'milestones', 'constraints', 'activities', 'routines', 'tasks', 'logs', 'reviews'];
+const COLS = ['goals', 'milestones', 'constraints', 'activities', 'routines', 'tasks', 'logs', 'reviews', 'sessions'];
 const LS = { state: 'dy.state', cfg: 'dy.cfg', mode: 'dy.mode' };
 const DATA_PATH = 'dragonyoddha-data.json';
 const blank = () => Object.fromEntries([['v', 1], ...COLS.map(c => [c, {}])]);
 
-let S = load(LS.state) || blank();
+let S = { ...blank(), ...(load(LS.state) || {}) };   // older saved data may lack newer collections
+for (const c of COLS) S[c] = S[c] || {};
 let cfg = load(LS.cfg);             // {repo, token}
 let mode = localStorage.getItem(LS.mode) || '';   // 'cloud' | 'local' | ''
 let sha = null, pushing = false, pushAgain = false, dirty = !!localStorage.getItem('dy.dirty');
@@ -202,6 +204,7 @@ const SECTIONS = {
   constraints: ['Constraints', 'Current limitations'],
   organizer: ['Daily Organizer', 'Routines and priorities'],
   tracker: ['Activity Tracker', 'Daily actual performance'],
+  time: ['Time Log', 'Sleep, study and sport sessions'],
   analytics: ['Analytics', 'Progress and trends'],
   review: ['Weekly & Monthly Review', 'Evaluate, learn and adjust your strategy.']
 };
@@ -216,7 +219,7 @@ function shell(inner, title) {
 
 function render() {
   if (!mode) return renderLock();
-  const fn = { home: vHome, goals: vGoals, strategy: vStrategy, constraints: vConstraints, organizer: vOrganizer, tracker: vTracker, analytics: vAnalytics, review: vReview }[view] || vHome;
+  const fn = { home: vHome, goals: vGoals, strategy: vStrategy, constraints: vConstraints, organizer: vOrganizer, tracker: vTracker, time: vTime, analytics: vAnalytics, review: vReview }[view] || vHome;
   const y = window.scrollY;
   root.innerHTML = shell(fn(), view === 'home' ? '' : (SECTIONS[view] || [''])[0]);
   paintPill($('#syncpill'));
@@ -232,7 +235,7 @@ function vHome() {
       <span class="tag ${TYPE_COLOR[ds.log.type]}">${ds.log.type} day</span>
       <span class="mute">${A.length ? `${done}/${A.length} minimums met` : 'No activities yet'}</span></div>
       <div class="mute">🔥 ${st}-day streak</div></div>
-    <div class="grid">${['goals', 'strategy', 'constraints', 'organizer', 'tracker', 'analytics'].map(tile).join('')}
+    <div class="grid">${['goals', 'strategy', 'constraints', 'organizer', 'tracker', 'time', 'analytics'].map(tile).join('')}
       <button class="tile wide" data-a="go" data-v="review">${ico('review')}<b>${SECTIONS.review[0]}</b><span>${SECTIONS.review[1]}</span></button></div>`;
 }
 
@@ -347,6 +350,59 @@ function vTracker() {
       ${A.length ? '' : '<button class="btn" data-a="seed">Load sample targets</button>'}</div>`;
 }
 
+/* Time log: sleep / study / sport sessions (several per day allowed; a session belongs to the day it ENDS,
+   so last night's sleep counts for the morning you woke up) */
+const KINDS = { sleep: ['😴', 'Sleep', 'violet'], study: ['📖', 'Study', 'blue'], sport: ['🏸', 'Sport', 'green'], other: ['⏱️', 'Other', 'amber'] };
+const dtStr = d => `${dstr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const nowDt = () => dtStr(new Date());
+const durMin = x => x.end ? Math.max(0, Math.round((new Date(x.end) - new Date(x.start)) / 60000)) : 0;
+const dayOf = x => (x.end || x.start).slice(0, 10);
+const hm = m => `${Math.floor(m / 60)}h ${pad(Math.round(m % 60))}m`;
+const clock = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
+const tod = s => +s.slice(11, 13) * 60 + +s.slice(14, 16);
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const sdev = a => a.length > 1 ? Math.sqrt(mean(a.map(x => (x - mean(a)) ** 2))) : null;
+const sessOn = d => list('sessions').filter(x => dayOf(x) === d).sort((a, b) => a.start < b.start ? -1 : 1);
+function timeDay(d) {
+  const L = sessOn(d).filter(x => x.end), sum = k => L.filter(x => x.kind === k).reduce((t, x) => t + durMin(x), 0);
+  const main = L.filter(x => x.kind === 'sleep').sort((a, b) => durMin(b) - durMin(a))[0];   // longest sleep = main sleep, rest = naps
+  return { date: d, main, sleep: sum('sleep'), study: sum('study'), sport: sum('sport'), nSport: L.filter(x => x.kind === 'sport').length };
+}
+function sessRow(x) {
+  const [ic, nm, c] = KINDS[x.kind] || KINDS.other, t = s => s.slice(11, 16);
+  const span = x.start.slice(0, 10) === dayOf(x) ? '' : ` <span class="mute">(from ${x.start.slice(5, 10)})</span>`;
+  return `<div class="chk"><div class="t"><span class="tag ${c}">${ic} ${nm}</span>${x.label ? ' ' + esc(x.label) : ''}<br>
+    <b>${t(x.start)}</b> → <b>${x.end ? t(x.end) : '…'}</b>${span} <span class="mute">${x.end ? hm(durMin(x)) : 'in progress'}</span></div>
+    ${x.end ? '' : `<button class="btn sm" data-a="sess-stop" data-id="${x.id}">Stop</button>`}
+    <button class="x" data-a="sess-edit" data-id="${x.id}" title="Edit">✎</button><button class="x" data-a="del" data-c="sessions" data-id="${x.id}" title="Delete">✕</button></div>`;
+}
+function vTime() {
+  const d = vstate.date, n = vstate.trange || 7, t = today();
+  const open = list('sessions').filter(x => !x.end), day = sessOn(d).filter(x => x.end), td = timeDay(d);
+  const days = Array.from({ length: n }, (_, i) => timeDay(addDays(t, -i)));
+  const mains = days.filter(x => x.main);
+  const bed = mains.map(x => { const m = tod(x.main.start); return m < 720 ? m + 1440 : m; }), wake = mains.map(x => tod(x.main.end));
+  const sb = sdev(bed), reg = sb == null ? '–' : sb <= 30 ? 'Very regular' : sb <= 60 ? 'Fairly regular' : 'Irregular';
+  const sleepDays = days.filter(x => x.sleep > 0);
+  return `<div class="card"><div class="mute" style="margin-bottom:8px">Start a session now, or add one with exact times.</div>
+      <div class="row">${['sleep', 'study', 'sport'].map(k => `<button class="btn ghost" data-a="sess-start" data-k="${k}">${KINDS[k][0]} Start ${KINDS[k][1].toLowerCase()}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-a="sess-last">🌙 Log last night's sleep</button><button class="btn ghost sm" data-a="sess-new">+ Add session</button></div></div>
+    ${open.length ? `<div class="card"><h3>In progress</h3>${open.map(sessRow).join('')}</div>` : ''}
+    ${dateBar()}
+    <div class="stats"><div class="stat"><small>Sleep</small><b>${hm(td.sleep)}</b></div><div class="stat"><small>Study</small><b>${hm(td.study)}</b></div>
+      <div class="stat"><small>Sport</small><b>${hm(td.sport)}</b></div><div class="stat"><small>Bed → wake</small><b style="font-size:1.2rem">${td.main ? td.main.start.slice(11, 16) + ' → ' + td.main.end.slice(11, 16) : '–'}</b></div></div>
+    <div class="card"><h3>Sessions ending ${d === t ? 'today' : fmtDate(d)}</h3>${day.map(sessRow).join('') || '<div class="mute">Nothing logged for this day.</div>'}</div>
+    <div class="seg" style="margin:16px 0 10px">${[7, 14, 30].map(r => `<button class="${n === r ? 'on' : ''}" data-a="trange" data-v="${r}">Last ${r} days</button>`).join('')}</div>
+    <div class="stats"><div class="stat"><small>Avg bedtime</small><b>${bed.length ? clock(mean(bed)) : '–'}</b></div><div class="stat"><small>Avg wake-up</small><b>${wake.length ? clock(mean(wake)) : '–'}</b></div>
+      <div class="stat"><small>Avg sleep / day</small><b>${sleepDays.length ? hm(mean(sleepDays.map(x => x.sleep))) : '–'}</b></div>
+      <div class="stat"><small>Bedtime regularity</small><b style="font-size:1.2rem">${reg}</b>${sb != null ? `<small>± ${Math.round(sb)} min</small>` : ''}</div>
+      <div class="stat"><small>Study / day</small><b>${hm(mean(days.map(x => x.study)))}</b></div><div class="stat"><small>Sport sessions</small><b>${days.reduce((s, x) => s + x.nSport, 0)}</b></div></div>
+    <div class="card scroll"><table><tr><th>Day</th><th>Bed</th><th>Wake</th><th>Sleep</th><th>Study</th><th>Sport</th></tr>
+      ${days.map(x => `<tr><td>${x.date.slice(5)}</td><td>${x.main ? x.main.start.slice(11, 16) : '–'}</td><td>${x.main ? x.main.end.slice(11, 16) : '–'}</td>
+        <td>${x.sleep ? hm(x.sleep) : '–'}</td><td>${x.study ? hm(x.study) : '–'}</td><td>${x.sport ? hm(x.sport) : '–'}</td></tr>`).join('')}</table>
+      <div class="mute" style="margin-top:8px">Longest sleep of the day counts as night sleep for bedtime/wake stats; shorter ones are naps (still included in total sleep).</div></div>`;
+}
+
 /* Analytics */
 function vAnalytics() {
   const n = vstate.range, to = today(), from = addDays(to, -(n - 1));
@@ -413,7 +469,8 @@ function openForm(title, fields, init, onSave, extra = '') {
   m.querySelector('form').onsubmit = e => {
     e.preventDefault();
     const o = {}; new FormData(e.target).forEach((v, k) => { o[k] = fields.find(f => f.k === k)?.t === 'number' ? (num(v) ?? 0) : v.trim(); });
-    onSave(o); m.close(); render();
+    const bad = onSave(o); if (typeof bad === 'string' && bad) return toast(bad);   // string = validation message, keep form open
+    m.close(); render();
   };
   if (!m.open) m.showModal();
   m.querySelector('input,textarea')?.focus();
@@ -429,6 +486,11 @@ const F = {
   act: [{ k: 'name', l: 'Activity', req: 1, ph: 'Reading' }, { k: 'unit', l: 'Unit', req: 1, ph: 'pages, min, hrs' },
     { k: 'min', l: 'Minimum', t: 'number', req: 1 }, { k: 'std', l: 'Standard', t: 'number', req: 1 }, { k: 'stretch', l: 'Stretch', t: 'number', req: 1 }]
 };
+
+F.sess = [{ k: 'kind', l: 'Type', t: 'select', o: Object.entries(KINDS).map(([k, v]) => [k, v[1]]), def: 'study' },
+  { k: 'label', l: 'Details (sport name, subject…)', ph: 'Badminton, Thesis writing…' },
+  { k: 'start', l: 'Start', t: 'datetime-local', req: 1 }, { k: 'end', l: 'End (leave empty if still going)', t: 'datetime-local' }];
+const checkSess = o => o.end && new Date(o.end) <= new Date(o.start) ? 'End must be after the start' : '';
 
 const SEED = [['PhD / Research', 'hrs', 1, 4, 6], ['Skill development', 'min', 15, 45, 90], ['Reading', 'pages', 5, 15, 30],
   ['Exercise', 'min', 10, 30, 45], ['Personal projects', 'min', 15, 60, 120], ['Meditation', 'min', 5, 10, 20]];
@@ -447,6 +509,13 @@ const A = {
   'con-edit': e => openForm('Edit constraint', F.con, S.constraints[e.id], o => put('constraints', { id: e.id, ...o })),
   'act-new': () => openForm('New activity', F.act, {}, o => put('activities', { ...o, order: acts().length })),
   'act-edit': e => openForm('Edit activity', F.act, S.activities[e.id], o => put('activities', { id: e.id, ...o })),
+  trange: e => { vstate.trange = +e.v; render(); },
+  'sess-start': e => { if (list('sessions').some(x => !x.end && x.kind === e.k)) return toast('A ' + e.k + ' session is already running'); put('sessions', { kind: e.k, label: '', start: nowDt(), end: '' }); render(); },
+  'sess-stop': e => { put('sessions', { id: e.id, end: nowDt() }); render(); },
+  'sess-new': () => openForm('Add session', F.sess, { start: nowDt() }, o => checkSess(o) || put('sessions', o)),
+  'sess-edit': e => openForm('Edit session', F.sess, S.sessions[e.id], o => checkSess(o) || put('sessions', { id: e.id, ...o })),
+  'sess-last': () => { const d = vstate.date;     // night before the selected day, 23:00 → 07:00
+    openForm("Last night's sleep", F.sess, { kind: 'sleep', start: addDays(d, -1) + 'T23:00', end: d + 'T07:00' }, o => checkSess(o) || put('sessions', o)); },
   seed: () => { SEED.forEach(([name, unit, min, std, stretch], i) => put('activities', { name, unit, min, std, stretch, order: i })); render(); toast('Sample targets loaded — edit them to fit you'); },
   day: e => { vstate.date = +e.n === 0 ? today() : addDays(vstate.date, +e.n); render(); },
   dtype: e => { saveLog({ ...getLog(vstate.date), type: e.v }); render(); },
