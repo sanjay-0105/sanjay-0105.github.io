@@ -29,6 +29,7 @@ const ICONS = {
   tracker: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
   analytics: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
   time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  fit: '<path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/>',
   ese: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',
   review: '<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
@@ -36,7 +37,7 @@ const ICONS = {
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 /* ---------- state ---------- */
-const COLS = ['goals', 'milestones', 'constraints', 'activities', 'routines', 'tasks', 'logs', 'reviews', 'sessions', 'subjects', 'chapters'];
+const COLS = ['goals', 'milestones', 'constraints', 'activities', 'routines', 'tasks', 'logs', 'reviews', 'sessions', 'subjects', 'chapters', 'exercises', 'fitlogs'];
 const LS = { state: 'dy.state', cfg: 'dy.cfg', mode: 'dy.mode' };
 const DATA_PATH = 'dragonyoddha-data.json';
 const blank = () => Object.fromEntries([['v', 1], ...COLS.map(c => [c, {}])]);
@@ -207,6 +208,7 @@ const SECTIONS = {
   tracker: ['Activity Tracker', 'Daily actual performance'],
   time: ['Time Log', 'Sleep, study and sport sessions'],
   ese: ['ESE Corner', 'Civil engineering revision & PYQs'],
+  fit: ['Fitness', 'Targets, workout log & analytics'],
   analytics: ['Analytics', 'Progress and trends'],
   review: ['Weekly & Monthly Review', 'Evaluate, learn and adjust your strategy.']
 };
@@ -221,7 +223,7 @@ function shell(inner, title) {
 
 function render() {
   if (!mode) return renderLock();
-  const fn = { home: vHome, goals: vGoals, strategy: vStrategy, constraints: vConstraints, organizer: vOrganizer, tracker: vTracker, time: vTime, ese: vEse, analytics: vAnalytics, review: vReview }[view] || vHome;
+  const fn = { home: vHome, goals: vGoals, strategy: vStrategy, constraints: vConstraints, organizer: vOrganizer, tracker: vTracker, time: vTime, ese: vEse, fit: vFit, analytics: vAnalytics, review: vReview }[view] || vHome;
   const y = window.scrollY;
   root.innerHTML = shell(fn(), view === 'home' ? '' : (SECTIONS[view] || [''])[0]);
   paintPill($('#syncpill'));
@@ -237,7 +239,7 @@ function vHome() {
       <span class="tag ${TYPE_COLOR[ds.log.type]}">${ds.log.type} day</span>
       <span class="mute">${A.length ? `${done}/${A.length} minimums met` : 'No activities yet'}</span></div>
       <div class="mute">🔥 ${st}-day streak</div></div>
-    <div class="grid">${['goals', 'strategy', 'constraints', 'organizer', 'tracker', 'time', 'ese', 'analytics'].map(tile).join('')}
+    <div class="grid">${['goals', 'strategy', 'constraints', 'organizer', 'tracker', 'time', 'ese', 'fit', 'analytics'].map(tile).join('').replace(/class="tile"(?![\s\S]*class="tile")/, 'class="tile span2"')}
       <button class="tile wide" data-a="go" data-v="review">${ico('review')}<b>${SECTIONS.review[0]}</b><span>${SECTIONS.review[1]}</span></button></div>`;
 }
 
@@ -446,6 +448,90 @@ function vEse() {
     <button class="btn ghost" data-a="sub-new">+ Add subject</button>`;
 }
 
+/* Fitness: targets (min/std/max per day or per week) + daily log + analytics, all in one section */
+const exList = () => list('exercises').sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a._u - b._u);
+const fitLog = d => S.fitlogs[d] && !S.fitlogs[d]._d ? S.fitlogs[d] : { id: d, date: d, vals: {}, rest: false, note: '' };
+const fv = (d, id) => num(fitLog(d).vals[id]) || 0;
+const flevel = (x, v) => v >= x.max ? 3 : v >= x.std ? 2 : v >= x.min ? 1 : 0;
+const FLV = ['Below min', 'Minimum ✓', 'Standard ✓', 'Maximum ✓'];
+const weekSum = (id, d) => { const m = mondayOf(d); let s = 0; for (let i = 0; i < 7; i++) s += fv(addDays(m, i), id); return s; };
+const fper = x => x.period === 'week' ? 'week' : 'day';
+const FIT_SEED = [['Running', 'days', 'week', 1, 2, 3], ['Push-ups', 'reps', 'day', 5, 10, 20], ['Squats', 'reps', 'day', 10, 25, 40]];
+
+function fitStats(n) {
+  const to = today(), exs = exList();
+  const first = Object.values(S.fitlogs).filter(l => !l._d).map(l => l.date).sort()[0];
+  let start = addDays(to, -(n - 1)); if (first && first > start) start = first;
+  const days = []; for (let d = start; d <= to; d = addDays(d, 1)) days.push(d);
+  const weeks = []; for (let w = mondayOf(start); w <= to; w = addDays(w, 7)) weeks.push(w);
+  const done = weeks.filter(w => addDays(w, 6) < to), wk = done.length ? done : weeks;   // completed weeks (current one only if nothing else)
+  const any = d => exs.some(e => fv(d, e.id) > 0);
+  const per = exs.map(ex => {
+    const isDay = fper(ex) === 'day';
+    const vals = isDay ? days.filter(d => !fitLog(d).rest).map(d => fv(d, ex.id)) : wk.map(w => weekSum(ex.id, w));
+    const lv = vals.map(v => flevel(ex, v)), c = k => lv.filter(l => l >= k).length;
+    return { ex, isDay, n: vals.length, m: c(1), s: c(2), st: c(3), total: days.reduce((t, d) => t + fv(d, ex.id), 0), active: days.filter(d => fv(d, ex.id) > 0).length };
+  });
+  let streakN = 0, d = to; if (!any(d)) d = addDays(d, -1);
+  for (let i = 0; i < 3650; i++, d = addDays(d, -1)) { if (fitLog(d).rest) continue; if (any(d)) streakN++; else break; }
+  const sum = (arr, k) => arr.reduce((t, p) => t + p[k], 0), dp = per.filter(p => p.isDay), wp = per.filter(p => !p.isDay);
+  return { days, weeks, per, any, streak: streakN, active: days.filter(any).length,
+    dailyStd: pct(sum(dp, 's'), sum(dp, 'n')), weeklyStd: pct(sum(wp, 's'), sum(wp, 'n')), hasD: dp.length > 0, hasW: wp.length > 0 };
+}
+
+function barChart(items, lines = []) {
+  const W = 600, H = 140, n = items.length || 1, bw = W / n, gap = Math.min(3, bw * .25);
+  const mx = Math.max(1, ...items.map(i => i.v), ...lines.map(l => l.y)) * 1.1;
+  const bars = items.map((it, i) => { const h = Math.max(it.v > 0 ? 3 : 1, it.v / mx * (H - 4));
+    return `<rect x="${(i * bw + gap / 2).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${Math.max(1, bw - gap).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${it.c || '#243550'}"><title>${it.label}: ${round1(it.v)}</title></rect>`; }).join('');
+  const ls = lines.map(l => `<line x1="0" x2="${W}" y1="${(H - l.y / mx * (H - 4)).toFixed(1)}" y2="${(H - l.y / mx * (H - 4)).toFixed(1)}" stroke="${l.c}" stroke-dasharray="5 4" stroke-width="1.5"/>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H + 2}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#e5e7eb"/>${bars}${ls}</svg>
+    <div class="legend" style="justify-content:space-between"><span>${items[0]?.label || ''}</span><span>${items.length > 1 ? items[items.length - 1].label : ''}</span></div>`;
+}
+
+function vFit() {
+  const exs = exList(), d = vstate.date, log = fitLog(d), n = vstate.frange || 90;
+  if (!exs.length) return `<div class="empty">Set up the exercises you want to track and your targets.<br><br>
+    <button class="btn" data-a="ex-seed">Load examples (Running, Push-ups, Squats)</button> <button class="btn ghost" data-a="ex-new">+ Add my own</button>
+    <div class="mute" style="margin-top:10px">Examples can be edited — targets are just starting points.</div></div>`;
+  const targets = `<div class="row sp"><div class="sec" style="margin:0">My targets</div><button class="btn ghost sm" data-a="ex-new">+ Exercise</button></div>
+    <div class="card scroll"><table><tr><th>Exercise</th><th>Min</th><th>Std</th><th>Max</th><th>Per</th><th></th></tr>
+      ${exs.map(x => `<tr><td>${esc(x.name)} <span class="mute">(${esc(x.unit)})</span></td><td>${x.min}</td><td>${x.std}</td><td>${x.max}</td><td>${fper(x)}</td>
+        <td style="white-space:nowrap"><button class="btn ghost sm" data-a="ex-edit" data-id="${x.id}">Edit</button> <button class="btn danger sm" data-a="del" data-c="exercises" data-id="${x.id}">Delete</button></td></tr>`).join('')}</table></div>`;
+  const logCard = `<div class="sec">Log</div>${dateBar()}<div class="card">
+    ${exs.map(x => { const v = log.vals[x.id] ?? '', isD = fper(x) === 'day', ws = isD ? 0 : weekSum(x.id, d);
+      const tot = isD ? num(v) : (ws > 0 ? ws : null), l = tot == null ? null : flevel(x, tot);
+      return `<div class="act" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><span class="nm">${esc(x.name)}</span>
+        ${l != null ? `<span class="tag ${LVC[l]}" style="margin-left:6px">${FLV[l]}</span>` : ''}</div>
+        <div class="row" style="flex-wrap:nowrap;gap:6px"><input type="number" inputmode="decimal" step="any" min="0" value="${esc(v)}" data-c="fval" data-id="${x.id}" placeholder="0"><span class="mute">${esc(x.unit)}</span></div>
+        <div class="tg">Min ${x.min} · Std ${x.std} · Max ${x.max} ${esc(x.unit)} per ${fper(x)}${isD ? '' : ` · This week so far: <b>${ws}</b> / ${x.std}`}</div></div>`; }).join('')}
+    <label class="row" style="margin-top:12px"><input type="checkbox" data-c="frest" ${log.rest ? 'checked' : ''}> <span>Rest day <span class="mute">(daily targets don't count today)</span></span></label>
+    <label class="f" style="margin:12px 0 0">Note<textarea data-c="fnote" placeholder="Route, weights, how it felt…">${esc(log.note)}</textarea></label></div>`;
+
+  const st = fitStats(n), cur = exs.find(e => e.id === vstate.fex) || exs[0];
+  const seg = `<div class="seg" style="margin:6px 0 12px">${[30, 90, 180, 365].map(r => `<button class="${n === r ? 'on' : ''}" data-a="frange" data-v="${r}">${r} days</button>`).join('')}</div>`;
+  const wkItems = st.weeks.map(w => ({ label: w.slice(5), v: st.days.filter(x => x >= w && x <= addDays(w, 6) && st.any(x)).length }));
+  const isD = fper(cur) === 'day', byDay = isD && n <= 30, mult = isD && !byDay ? 7 : 1;
+  const col = v => v >= cur.std * mult ? '#10b981' : v >= cur.min * mult ? '#f59e0b' : '#e5a3a3';
+  const exItems = byDay ? st.days.map(x => { const v = fv(x, cur.id); return { label: x.slice(5), v, c: col(v) }; })
+    : st.weeks.map(w => { const v = weekSum(cur.id, w); return { label: w.slice(5), v, c: col(v) }; });
+  const ana = `<div class="sec">Analytics</div>${seg}
+    <div class="stats"><div class="stat"><small>Active days</small><b class="g">${st.active}/${st.days.length}</b></div>
+      <div class="stat"><small>Current streak</small><b>${st.streak} d</b></div>
+      <div class="stat"><small>Daily targets met (std)</small><b>${st.hasD ? st.dailyStd + '%' : '–'}</b></div>
+      <div class="stat"><small>Weekly targets met (std)</small><b>${st.hasW ? st.weeklyStd + '%' : '–'}</b></div></div>
+    <div class="card"><h3>Active days per week</h3><div class="mute">Days with any exercise logged.</div>${barChart(wkItems, [])}</div>
+    <div class="card"><div class="seg" style="margin-bottom:10px">${exs.map(x => `<button class="${x.id === cur.id ? 'on' : ''}" data-a="fex" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+      <h3>${esc(cur.name)} — ${byDay ? 'per day' : 'per week'} (${esc(cur.unit)})</h3>
+      ${barChart(exItems, [{ y: cur.std * mult, c: '#10b981' }, { y: cur.min * mult, c: '#f59e0b' }])}
+      <div class="legend"><span><i style="background:#10b981"></i>Standard ${round1(cur.std * mult)}</span><span><i style="background:#f59e0b"></i>Minimum ${round1(cur.min * mult)}</span></div></div>
+    <div class="card scroll"><h3>By exercise</h3><table><tr><th>Exercise</th><th>Total</th><th>Active days</th><th>Min</th><th>Std</th><th>Max</th></tr>
+      ${st.per.map(p => `<tr><td>${esc(p.ex.name)}<div class="mute" style="font-size:.72rem">${p.n} ${p.isD ? (p.n === 1 ? 'day' : 'days') : (p.n === 1 ? 'week' : 'weeks')} counted</div></td><td>${round1(p.total)} ${esc(p.ex.unit)}</td><td>${p.active}</td>
+        <td>${pct(p.m, p.n)}%</td><td>${pct(p.s, p.n)}%</td><td>${pct(p.st, p.n)}%</td></tr>`).join('')}</table>
+      <div class="mute" style="margin-top:8px">Min / Std / Max = share of days (daily targets) or completed weeks (weekly targets) that reached each level. Rest days are skipped.</div></div>`;
+  return targets + logCard + ana;
+}
+
 /* Analytics */
 function vAnalytics() {
   const n = vstate.range, to = today(), from = addDays(to, -(n - 1));
@@ -544,6 +630,9 @@ const sessForm = (title, init, id) => openForm(title, F.sess, init, o => {
   + (id ? `<button type="button" class="btn danger sm" data-a="sess-del" data-id="${id}" style="margin-bottom:10px">Delete this entry</button>` : ''));
 const sessInit = (kind, d) => ({ kind, date: d, st: kind === 'sleep' ? '23:00' : '', et: kind === 'sleep' ? '07:00' : '' });
 
+F.ex = [{ k: 'name', l: 'Exercise', req: 1, ph: 'Push-ups' }, { k: 'unit', l: 'Unit', req: 1, ph: 'reps, min, km, days…' },
+  { k: 'period', l: 'Target is counted', t: 'select', o: [['day', 'Per day'], ['week', 'Per week']] },
+  { k: 'min', l: 'Minimum', t: 'number', req: 1 }, { k: 'std', l: 'Standard', t: 'number', req: 1 }, { k: 'max', l: 'Maximum', t: 'number', req: 1 }];
 F.sub = [{ k: 'name', l: 'Subject', req: 1, ph: 'Strength of Materials' }, { k: 'group', l: 'Paper', t: 'select', o: [['Paper I', 'Paper I'], ['Paper II', 'Paper II'], ['', 'Other']] }];
 document.addEventListener('toggle', ev => {      // remember which subjects are expanded across re-renders
   const d = ev.target, id = d.dataset && d.dataset.sid; if (!id) return;
@@ -568,6 +657,11 @@ const A = {
   'act-new': () => openForm('New activity', F.act, {}, o => put('activities', { ...o, order: acts().length })),
   'act-edit': e => openForm('Edit activity', F.act, S.activities[e.id], o => put('activities', { id: e.id, ...o })),
   trange: e => { vstate.trange = +e.v; render(); },
+  'ex-new': () => openForm('New exercise', F.ex, { period: 'day' }, o => put('exercises', { ...o, order: exList().length })),
+  'ex-edit': e => openForm('Edit exercise', F.ex, S.exercises[e.id], o => put('exercises', { id: e.id, ...o })),
+  'ex-seed': () => { FIT_SEED.forEach(([name, unit, period, min, std, max], i) => put('exercises', { id: 'fit-' + i, name, unit, period, min, std, max, order: i })); render(); toast('Examples loaded — edit them to your targets'); },
+  frange: e => { vstate.frange = +e.v; render(); },
+  fex: e => { vstate.fex = e.id; render(); },
   'ese-tab': e => { vstate.etab = e.v; render(); },
   'ese-seed': () => { ESE_SEED.forEach(([group, name], i) => put('subjects', { id: 'ese-' + i, name, group, order: i })); vstate.eopen = new Set(); render(); toast('Subjects loaded — add chapters inside each'); },
   'sub-new': () => openForm('New subject', F.sub, { group: 'Paper I' }, o => put('subjects', { ...o, order: eSubjects().length })),
@@ -617,7 +711,10 @@ document.addEventListener('change', ev => {
   else if (c === 'task-done') put('tasks', { id, done: t.checked ? 1 : 0 });
   else if (c === 'rt') { const l = getLog(d); saveLog({ ...l, rt: { ...l.rt, [id]: t.checked } }); }
   else if (c === 'val') { const l = getLog(d); saveLog({ ...l, vals: { ...l.vals, [id]: t.value } }); }
-  else if (c === 'ch-date') put('chapters', { id, [t.dataset.f]: t.value });
+  else if (c === 'fval') { const l = fitLog(d); put('fitlogs', { ...l, id: d, vals: { ...l.vals, [id]: t.value } }); }
+  else if (c === 'frest') put('fitlogs', { ...fitLog(d), id: d, rest: t.checked });
+  else if (c === 'fnote') { put('fitlogs', { ...fitLog(d), id: d, note: t.value }); return; }
+  else if (c === 'ch-date')put('chapters', { id, [t.dataset.f]: t.value });
   else if (c === 'pyq-add') { if (!t.value) return; put('chapters', { id, pyq: [...new Set([...(S.chapters[id].pyq || []), t.value])].sort() }); }
   else if (c === 'note') { saveLog({ ...getLog(d), note: t.value }); return; }
   render();
